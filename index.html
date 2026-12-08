@@ -372,8 +372,8 @@ pendBox();$('#lstP').innerHTML=S.clients.length?(P.map(c=>row(c,all?vis(c):'')).
 async function clientInfo(c){const tk=tkOf(c),ns=S.noSale[c.id],pr=S.pre[c.id],hh=S.hist.flatMap(h=>(h.tk||[]).filter(t=>t.cid===c.id).map(t=>({f:h.f,t}))).slice(-5).reverse();
 const tkH=t=>`<div style="border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0"><b>${t.h} · ${MX(t.tot)}</b> <small>${pg(t).st==='pend'?'⏳ Pago pendiente':pg(t).st==='credito'?'🧾 Crédito':'✔ '+pg(t).m}${t.pre?' · de preventa':''}</small><br>${t.it.map(i=>`${i.cj} caja(s) · ${esc(shortN(i.n))} = ${MX(i.imp)}`).join('<br>')}</div>`;
 const nv=navInfo(c),html=`<b>${esc(c.nom)}</b>${c.nuevo?'<span class="bdg bnw">NUEVO</span>':''}<br><small>${esc(addr(c))||'Sin dirección'}${c.con?' · 👤 '+esc(c.con):''}${c.tel&&c.tel!=='--'?` · <a href="tel:${esc(c.tel)}">${esc(c.tel)}</a>`:''}</small><br><small>📅 ${dowT(c)||'—'}</small><div style="margin-top:8px">${c.lat!=null?`<small>📍 ${c.lat.toFixed(5)}, ${c.lon.toFixed(5)} ${nv.txt}</small>`:`<small>🧭 Sin coordenadas: usa GPS o ubícalo en el mapa offline.</small>`}${nv.url&&navigator.onLine?` <a class="btnl" href="${nv.url}" target="_blank" rel="noopener">🧭 Abrir en Maps</a>`:''}</div><h3>Hoy</h3>${tk.length?tk.map(tkH).join(''):ns?`<div class="card" style="margin:6px 0">Sin venta · <b>${esc(ns.m||'Sin motivo')}</b> <small>${ns.h||''}</small></div>`:'<small>Aún sin visita registrada hoy.</small>'}${pr?`<h3>📝 Preventa vigente</h3><div class="card" style="margin:6px 0">${Object.entries(pr.it).map(([k,cj])=>`${cj} caja(s) · ${esc(shortN((prodBy(k)||{n:k}).n))}`).join('<br>')}<br><small>Capturada ${pr.f} ${pr.h||''} · se carga al visitar al cliente</small></div>`:''}${hh.length?`<h3>Historial reciente</h3>${hh.map(x=>`<small>${x.f} · ${MX(x.t.it.reduce((a,i)=>a+i[3],0))} · ${C1(x.t.it.reduce((a,i)=>a+i[1],0))} cajas · ${esc(x.t.pg?(x.t.pg[1]==='pend'?'Pendiente':x.t.pg[0]):'Efectivo')}</small>`).join('<br>')}`:''}`;
-const btns=[['Cerrar',1,'ln'],['✏️ Editar datos','edit','ln'],['📌 Ver/ubicar en mapa','pin','ln'],['📝 '+(pr?'Editar preventa':'Preventa'),'pre','pri']];if(canSell()&&!vis(c)&&S.dia!=='ALL')btns.push(['🛒 Vender','sell','ok']);if(tk.some(t=>pg(t).st==='pend'))btns.push(['💰 Cobrar pendiente','cobrar','ok']);btns.push(['🗑 Eliminar','del','no']);
-const r=await ask('Cliente',html,btns);if(r==='pre')openPre(c);else if(r==='del')delClient(c);else if(r==='edit')editClient(c);else if(r==='sell')openSale(c);else if(r==='pin'){goTab('map');if(c.lat!=null){mState.lat=c.lat;mState.lon=c.lon;mState.z=Math.max(mState.z,16);drawMap();openPop(c)}else{startPinPlace(c)}}else if(r==='cobrar'){const t=tk.find(t=>pg(t).st==='pend');if(t)settle(t.id)}}
+const btns=[['Cerrar',1,'ln'],['✏️ Editar datos','edit','ln'],['📌 Ver/ubicar en mapa','pin','ln'],['📝 '+(pr?'Editar preventa':'Preventa'),'pre','pri']];if(canSell()&&!vis(c)&&S.dia!=='ALL')btns.push(['🛒 Vender','sell','ok']);if(tk.length)btns.push(['📲 Ticket por WhatsApp','wa','ok']);if(tk.some(t=>pg(t).st==='pend'))btns.push(['💰 Cobrar pendiente','cobrar','ok']);btns.push(['🗑 Eliminar','del','no']);
+const r=await ask('Cliente',html,btns);if(r==='pre')openPre(c);else if(r==='del')delClient(c);else if(r==='edit')editClient(c);else if(r==='sell')openSale(c);else if(r==='pin'){goTab('map');if(c.lat!=null){mState.lat=c.lat;mState.lon=c.lon;mState.z=Math.max(mState.z,16);drawMap();openPop(c)}else{startPinPlace(c)}}else if(r==='cobrar'){const t=tk.find(t=>pg(t).st==='pend');if(t)settle(t.id)}else if(r==='wa')sendTicket(tk[tk.length-1])}
 
 function navInfo(c){const D='https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=';if(c.lat!=null&&c.lon!=null)return{url:D+c.lat+','+c.lon,txt:c.geo==='col'?'(aproximada a la colonia)':c.geo==='addr'?'(ubicada por dirección)':'(coordenadas exactas)'};
 const a=[c.calle,c.num&&norm(c.num)!=='SN'?c.num:'',c.col,'Mazatlán, Sinaloa, México'].filter(Boolean);return c.calle||c.col?{url:D+encodeURIComponent(a.join(', ')),txt:'(por dirección)'}:{url:'',txt:''}}
@@ -421,7 +421,7 @@ const bd=nt=>`<b>${esc(cur.nom)}</b><br>${its.map(([k,cj])=>`${cj} caja(s) × ${
 let m;for(;;){m=await ask('Cobrar venta',bd('<small>Forma de pago: <b>Efectivo</b> (por defecto). Si el cliente paga de otra forma, toca “Otra forma de pago”.</small>'),[['Volver',0,'ln'],['Otra forma de pago','otra','ln'],['Cobrar en Efectivo','Efectivo','ok']]);if(m!=='otra')break;const m2=await ask('Otra forma de pago',bd('<small>Elige la forma de pago. “Pago pendiente” deja el ticket sin liquidar hasta que el cliente pague durante el día.</small>'),[['Volver',0,'ln'],['Transferencia','Transferencia','ok'],['Crédito','Crédito','pri'],['Pago pendiente','Pendiente','no']]);if(m2){m=m2;break}}
 if(!m)return;
 const it=its.map(([k,cj])=>{const p=prodBy(k);return{k,n:p.n,cj,pc:r2(p.pr),imp:r2(cj*p.pr)}}),pago=m==='Pendiente'?{m:'',st:'pend',h:nowH()}:{m,st:m==='Crédito'?'credito':'pagado',h:nowH()},tk={id:Date.now(),h:nowH(),cid:cur.id,cli:cur.nom,it,tot:r2(it.reduce((a,i)=>a+i.imp,0)),pago};
-if(S.pre[cur.id]){tk.pre=1;tk.preSrc=S.pre[cur.id];delete S.pre[cur.id]}S.tickets.push(tk);gSnap(cur,'venta',tk);delete S.noSale[cur.id];cur.nuevo=false;if(S.invOk)it.forEach(i=>S.inv[i.k]=Math.max(0,(S.inv[i.k]||0)-i.cj));S.day=hoy();save();closeSale();render();toast(`✔ Venta registrada: ${C1(tk.it.reduce((a,i)=>a+i.cj,0))} cajas · ${MX(tk.tot)} (${m==='Pendiente'?'pago pendiente':m}) · listo para el siguiente cliente`)}
+if(S.pre[cur.id]){tk.pre=1;tk.preSrc=S.pre[cur.id];delete S.pre[cur.id]}S.tickets.push(tk);gSnap(cur,'venta',tk);delete S.noSale[cur.id];cur.nuevo=false;if(S.invOk)it.forEach(i=>S.inv[i.k]=Math.max(0,(S.inv[i.k]||0)-i.cj));S.day=hoy();save();closeSale();render();toast(`✔ Venta registrada: ${C1(tk.it.reduce((a,i)=>a+i.cj,0))} cajas · ${MX(tk.tot)} (${m==='Pendiente'?'pago pendiente':m})`);sendTicket(tk)}
 function closeSale(){cur=null;cart={};mode='venta';if(!gP)gStop();$('#venta').classList.add('hide');$('#q').value=''}
 
 function book(){const wb=XLSX.utils.book_new(),H=[...S.hist];if(S.tickets.length||Object.keys(S.noSale).length)H.push(recDay());
@@ -797,6 +797,47 @@ if(rec)rec.gps={lat:b.lat,lon:b.lon,acc:Math.round(b.acc*10)/10,h}}
 const L=(S.gpsLog??=[]);L.unshift(e);if(L.length>100)L.length=100;save();gpsTab();if(!$('#t-map').classList.contains('hide'))drawMap()}
 function gpsTab(){const L=S.gpsLog||[];$('#gpsN').textContent=L.length?`· últimos ${Math.min(10,L.length)} de ${L.length}`:'· sin registros';
 $('#gpsL').innerHTML=L.slice(0,10).map(g=>`<div style="padding:6px 0;border-bottom:1px solid var(--line);font-size:12.5px"><b>${esc(g.h)}</b> · ${esc(g.cli)} · <i>${esc(g.tipo)}</i><br>${g.lat!=null?`<a href="https://www.google.com/maps?q=${g.lat},${g.lon}" target="_blank" rel="noopener">${g.lat.toFixed(6)}, ${g.lon.toFixed(6)}</a> · ±${Math.round(g.acc)} m · ${g.ok?'✅ guardado en el cliente':'⚠️ '+esc(g.msg||'')}${g.ok&&g.msg?' · '+esc(g.msg):''}`:`⚠️ ${esc(g.msg||'sin datos')}`}</div>`).join('')||'<small>Aquí verás cada ubicación guardada automáticamente al cerrar una venta o una visita sin venta.</small>'}
+
+/* ---------- Ticket de venta por WhatsApp ---------- */
+function waNum(tel){let d=String(tel||'').replace(/\D/g,'').replace(/^00/,'');if(d.length===10)return'52'+d;if(d.length===13&&d.startsWith('521'))return'52'+d.slice(3);return d.length>=11&&d.length<=15?d:''}
+function tkText(tk){const c=S.clients.find(x=>x.id===tk.cid)||{},g=pg(tk),ln='━━━━━━━━━━━━━━',n=S.tickets.indexOf(tk)+1,fol=`R${S.ruta}-${hoy().slice(5).replace('-','')}-${String(n||1).padStart(3,'0')}`,cj=tk.it.reduce((a,i)=>a+i.cj,0),
+pago=g.st==='pend'?'Pago pendiente':g.st==='credito'?'Crédito':g.m;
+return[`*REFRESCOS EL MANANTIAL* 🧾`,`Ticket de venta`,`CEDIS Mazatlán · Ruta ${S.ruta}`,`Folio: ${fol}`,`Fecha: ${hoy()} ${tk.h||nowH()}`,ln,`Cliente: ${tk.cli||c.nom||''}`,ln,
+...tk.it.map(i=>`${i.cj} cj  ${i.n}\n      ${i.cj} × ${MX(i.pc)} = ${MX(i.imp)}`),ln,`Cajas: ${C1(cj)}`,`*TOTAL: ${MX(tk.tot)}*`,`Forma de pago: ${pago}`,g.st==='pend'?`Saldo pendiente de pago: ${MX(tk.tot)}`:'',ln,`¡Gracias por su compra!`].filter(x=>x!=='').join('\n')}
+const tkFol=tk=>`R${S.ruta}-${hoy().slice(5).replace('-','')}-${String(S.tickets.indexOf(tk)+1||1).padStart(3,'0')}`;
+async function tkImg(tk){
+const c=S.clients.find(x=>x.id===tk.cid)||{},g=pg(tk),W=640,P=32,IW=W-2*P,F='Arial,Helvetica,sans-serif',pago=g.st==='pend'?'Pago pendiente':g.st==='credito'?'Crédito':g.m,cj=tk.it.reduce((a,i)=>a+i.cj,0);
+const logo=new Image();logo.src=document.querySelector('#top img').src;try{await logo.decode()}catch(e){}
+const cv=document.createElement('canvas'),x=cv.getContext('2d');
+const wrap=(t,w,font)=>{x.font=font;const out=[];let l='';String(t).split(' ').forEach(wd=>{const tt=l?l+' '+wd:wd;if(x.measureText(tt).width>w&&l){out.push(l);l=wd}else l=tt});if(l)out.push(l);return out};
+const items=tk.it.map(i=>({n:wrap(`${i.cj} cj  ${i.n}`,IW,`bold 21px ${F}`),q:`${i.cj} × ${MX(i.pc)}`,t:MX(i.imp)}));
+const cli=wrap('Cliente: '+(tk.cli||c.nom||''),IW,`20px ${F}`);
+let H=P+(logo.naturalWidth?130:0)+44+30+34+16+(5+cli.length)*28+30+items.reduce((a,i)=>a+i.n.length*27+30+14,0)+30+34+56+34+(g.st==='pend'?34:0)+30+50+P;
+cv.width=W;cv.height=Math.ceil(H);x.fillStyle='#fff';x.fillRect(0,0,W,cv.height);x.textBaseline='alphabetic';
+let y=P;const C=t=>{x.textAlign='center';x.fillText(t,W/2,y)},L=t=>{x.textAlign='left';x.fillText(t,P,y)},R=(t,xx=W-P)=>{x.textAlign='right';x.fillText(t,xx,y)};
+const sep=()=>{y+=10;x.strokeStyle='#999';x.lineWidth=2;x.setLineDash([8,6]);x.beginPath();x.moveTo(P,y);x.lineTo(W-P,y);x.stroke();x.setLineDash([]);y+=26};
+if(logo.naturalWidth){const h=118,w=logo.naturalWidth/logo.naturalHeight*h;x.drawImage(logo,(W-w)/2,y,w,h);y+=h+12}
+y+=30;x.fillStyle='#1a1a1a';x.font=`bold 30px ${F}`;C('REFRESCOS EL MANANTIAL');
+y+=30;x.font=`20px ${F}`;x.fillStyle='#555';C(`CEDIS Mazatlán · Ruta ${S.ruta}`);
+y+=34;x.font=`bold 22px ${F}`;x.fillStyle='#1a1a1a';C('TICKET DE VENTA');
+sep();x.font=`20px ${F}`;x.fillStyle='#1a1a1a';
+y+=4;L('Folio: '+tkFol(tk));y+=28;L(`Fecha: ${hoy()}  ${tk.h||nowH()}`);y+=28;cli.forEach((l,i)=>{if(i)y+=28;L(l)});
+y+=6;sep();
+items.forEach(i=>{i.n.forEach((l,k)=>{x.font=`bold 21px ${F}`;L(l);y+=27});y+=1;x.font=`20px ${F}`;x.fillStyle='#555';L('      '+i.q);x.fillStyle='#1a1a1a';R(i.t);y+=30});
+sep();x.font=`20px ${F}`;L('Cajas: '+C1(cj));y+=44;x.font=`bold 32px ${F}`;L('TOTAL');R(MX(tk.tot));
+y+=34;x.font=`20px ${F}`;L('Forma de pago: '+pago);
+if(g.st==='pend'){y+=30;x.fillStyle='#b3261e';L('Saldo pendiente de pago: '+MX(tk.tot));x.fillStyle='#1a1a1a'}
+y+=14;sep();y+=14;x.font=`bold 22px ${F}`;C('¡Gracias por su compra!');
+const oc=document.createElement('canvas');oc.width=W;oc.height=Math.ceil(y+P+4);oc.getContext('2d').drawImage(cv,0,0);const blob=await new Promise(r=>oc.toBlob(r,'image/jpeg',.92));
+return{blob,url:URL.createObjectURL(blob),name:`Ticket-${tkFol(tk)}.jpg`}}
+const dlBlob=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+async function sendTicket(tk){if(!tk)return;const c=S.clients.find(x=>x.id===tk.cid)||{},num=waNum(c.tel);let im;try{im=await tkImg(tk)}catch(e){return toast('No pude generar la imagen del ticket')}
+const r=await ask('🧾 Ticket de venta',`<img src="${im.url}" alt="Ticket" style="width:100%;max-height:none;object-fit:contain;border:1px solid var(--line);border-radius:10px"><small style="display:block;margin-top:6px">${num?`WhatsApp: <b>${esc(c.tel)}</b> (${esc(tk.cli||c.nom||'')}). En el celular se abre el menú de compartir: elige WhatsApp y ese chat.`:'⚠️ Este cliente no tiene un teléfono válido en la base. Elige el contacto dentro de WhatsApp.'}</small>`,[['Cerrar',0,'ln'],['💾 Guardar JPG','save','ln'],['📲 WhatsApp','go','ok']]);
+if(r==='save'){dlBlob(im.blob,im.name);toast('✔ Ticket guardado como JPG')}
+else if(r==='go'){const cap=`REFRESCOS EL MANANTIAL · Ticket ${tkFol(tk)} · Total ${MX(tk.tot)}`,f=new File([im.blob],im.name,{type:'image/jpeg'});tk.wa={h:hoy()+' '+nowH(),n:num};save();
+let shared=false;if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:cap});shared=true}catch(e){if(e&&e.name==='AbortError'){setTimeout(()=>URL.revokeObjectURL(im.url),2000);return}}}
+if(!shared){dlBlob(im.blob,im.name);toast('Ticket guardado: adjúntalo en el chat de WhatsApp');const u=`https://wa.me/${num}?text=${encodeURIComponent(cap)}`;if(!window.open(u,'_blank'))location.href=u}}
+setTimeout(()=>URL.revokeObjectURL(im.url),4000)}
 
 render();
 </script></body></html>
