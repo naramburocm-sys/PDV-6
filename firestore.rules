@@ -1,0 +1,140 @@
+rules_version = '2';
+
+// =====================================================================
+//  REFRESCOS EL MANANTIAL - Reglas de seguridad de Firestore
+//  Roles:  admin  -> ve y edita todo
+//          ruta   -> solo lo de SU ruta; catalogos solo lectura
+//  Cada usuario tiene un documento  users/{uid}  con:
+//     role: 'admin' | 'ruta'      ruta: '4' (texto, solo si es ruta)
+//     activo: true                nombre: 'Ruta 4'
+//  IMPORTANTE: el campo "ruta" siempre se guarda como TEXTO ('4', no 4).
+// =====================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Funciones auxiliares ----------
+    function perfilRef() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+    function hayPerfil() {
+      return request.auth != null && exists(perfilRef());
+    }
+    function perfil() {
+      return get(perfilRef()).data;
+    }
+    function esAdmin() {
+      return hayPerfil() && perfil().role == 'admin' && perfil().activo == true;
+    }
+    function cualquierRuta() {
+      return hayPerfil() && perfil().role == 'ruta' && perfil().activo == true;
+    }
+    // true si el usuario es la ruta r (r debe ser texto)
+    function esRuta(r) {
+      return cualquierRuta() && perfil().ruta == r;
+    }
+    // al actualizar, solo se permiten cambios en estos campos
+    function soloCambia(campos) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(campos);
+    }
+    function mismaRuta() {
+      return request.resource.data.ruta == resource.data.ruta;
+    }
+
+    // ---------- Perfiles de usuario ----------
+    // Cada quien lee su propio perfil. Solo el admin crea/edita perfiles.
+    match /users/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || esAdmin());
+      allow write: if esAdmin();
+    }
+
+    // ---------- Catalogos: solo el admin edita ----------
+    match /productos/{id} {
+      allow read: if esAdmin() || cualquierRuta();
+      allow write: if esAdmin();
+    }
+    match /config/{id} {
+      allow read: if esAdmin() || cualquierRuta();
+      allow write: if esAdmin();
+    }
+
+    // ---------- Clientes ----------
+    // Ruta: lee solo los de su ruta; puede dar de alta clientes nuevos de su
+    // ruta (marcados nuevo=true) y corregir datos de contacto / GPS. NO puede cambiar ruta ni dias,
+    // ni eliminar clientes.
+    match /clientes/{id} {
+      allow read: if esAdmin() || esRuta(resource.data.ruta);
+      allow create: if esAdmin()
+        || (esRuta(request.resource.data.ruta)
+            && request.resource.data.get('nuevo', false) == true);
+      allow update: if esAdmin()
+        || (esRuta(resource.data.ruta) && mismaRuta()
+            && soloCambia(['nom','calle','num','col','con','tel','gi','fo','cp',
+                           'lat','lon','geo','acc','gt','gv','gx','upd']));
+      allow delete: if esAdmin();
+    }
+
+    // ---------- Ventas (un documento por ticket, ID fijo = sin duplicados) ----------
+    // La ruta crea sus tickets. Despues solo puede: cobrar un pendiente (pago),
+    // agregar el GPS, marcar el envio por WhatsApp o anular. Nunca borra.
+    // Si reenvia el mismo ticket sin cambios (reintento de sincronizacion),
+    // la regla lo acepta.
+    match /ventas/{id} {
+      allow read: if esAdmin() || esRuta(resource.data.ruta);
+      allow create: if esAdmin() || esRuta(request.resource.data.ruta);
+      allow update: if esAdmin()
+        || (esRuta(resource.data.ruta) && mismaRuta()
+            && soloCambia(['pago','cobro','gps','wa','anulado','anuladoH','upd']));
+      allow delete: if esAdmin();
+    }
+
+    // ---------- Visitas sin venta ----------
+    match /visitas/{id} {
+      allow read: if esAdmin() || esRuta(resource.data.ruta);
+      allow create: if esAdmin() || esRuta(request.resource.data.ruta);
+      allow update: if esAdmin()
+        || (esRuta(resource.data.ruta) && mismaRuta()
+            && soloCambia(['m','h','gps','anulado','anuladoH','upd']));
+      allow delete: if esAdmin();
+    }
+
+    // ---------- Preventas ----------
+    match /preventas/{id} {
+      allow read: if esAdmin() || esRuta(resource.data.ruta);
+      allow create: if esAdmin() || esRuta(request.resource.data.ruta);
+      allow update: if esAdmin() || (esRuta(resource.data.ruta) && mismaRuta());
+      allow delete: if esAdmin() || esRuta(resource.data.ruta);
+    }
+
+    // ---------- Inventario del dia (id = ruta_fecha) ----------
+    // La ruta lo captura y lo actualiza mientras el dia NO este cerrado.
+    // Si el dia ya cerro, solo acepta reenvios identicos (reintentos de sincronizacion).
+    match /inventarios/{id} {
+      allow read: if esAdmin() || esRuta(resource.data.ruta);
+      allow create: if esAdmin() || esRuta(request.resource.data.ruta);
+      allow update: if esAdmin()
+        || (esRuta(resource.data.ruta) && mismaRuta()
+            && (resource.data.get('cerrado', false) == false || soloCambia(['upd'])));
+      allow delete: if esAdmin();
+    }
+
+    // ---------- Cortes de caja (id = ruta_fecha) ----------
+    // La ruta lo crea una sola vez; despues solo el admin puede modificarlo
+    // (la ruta solo puede reenviar el mismo corte si falla la confirmacion).
+    match /cortes/{id} {
+      allow read: if esAdmin() || esRuta(resource.data.ruta);
+      allow create: if esAdmin() || esRuta(request.resource.data.ruta);
+      allow update: if esAdmin()
+        || (esRuta(resource.data.ruta) && mismaRuta() && soloCambia(['upd']));
+      allow delete: if esAdmin();
+    }
+
+    // ---------- Estado de sincronizacion por ruta (id = numero de ruta) ----------
+    match /estado/{rutaId} {
+      allow read: if esAdmin() || esRuta(rutaId);
+      allow write: if esAdmin() || esRuta(rutaId);
+    }
+
+    // Todo lo demas queda bloqueado por defecto.
+  }
+}
