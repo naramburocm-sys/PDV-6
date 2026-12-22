@@ -29,16 +29,30 @@ table{border-collapse:collapse;width:100%;font-size:14px}th{background:var(--yel
 .prod img{width:48px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}.prod .ph{width:48px;height:64px;border-radius:8px;background:var(--yel2);display:flex;align-items:center;justify-content:center}
 .prod .in{flex:1;min-width:0}
 .scroll{overflow-x:auto}
+
+#tabs button{padding:7px 11px}
+.kpis{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.kpi{background:var(--yel2);border-radius:12px;padding:8px 14px;min-width:120px}.kpi b{display:block;font-size:19px}.kpi small{color:#6b5320}
+.bar{height:12px;background:var(--grn);border-radius:6px;min-width:2px}.bw{background:#eee;border-radius:6px;width:150px}
+#mapa{height:520px;border-radius:12px;border:1px solid var(--line);background:#e9e4d6}
+tr.clk{cursor:pointer}tr.clk:hover td{background:#fff8e3}
+h4{margin:14px 0 6px}.sw{display:inline-flex;align-items:center;gap:6px}
+a{color:#0b57d0}
 </style></head><body>
 <div id="login" class="hide"><div class="lb"><img id="lgImg" alt=""><h2 style="margin:8px 0 2px">REFRESCOS EL MANANTIAL</h2><small>Panel de administración</small>
 <input id="lgMail" type="email" autocomplete="username" placeholder="Correo del administrador"><input id="lgPass" type="password" autocomplete="current-password" placeholder="Contraseña">
 <button class="pri" id="lgGo" style="width:100%;margin-top:14px">Entrar</button><div id="lgErr"></div></div></div>
 <header id="top" class="hide"><img id="hImg" alt=""><div class="t"><b>Panel de administración</b><small id="hUser"></small></div><button id="bOut" class="ln">🚪 Cerrar sesión</button></header>
 <main id="app" class="hide">
-<div id="tabs"><button data-t="rutas" class="on">📊 Rutas</button><button data-t="clientes">👥 Clientes</button><button data-t="catalogo">🧾 Catálogo</button></div>
-<section id="t-rutas"><div class="card"><div class="row"><b>Resumen por ruta</b><input type="date" id="rFecha"><button id="rGo" class="pri">🔄 Actualizar</button></div><div class="scroll" id="rBody" style="margin-top:10px"></div></div></section>
+<div id="tabs"><button data-t="rutas" class="on">📊 Resumen</button><button data-t="comp">📈 Comparativo</button><button data-t="mapa">🗺️ Mapa</button><button data-t="cobr">💰 Cobranza</button><button data-t="cortes">🧾 Cortes</button><button data-t="clientes">👥 Clientes</button><button data-t="catalogo">📦 Catálogo</button><button data-t="reportes">📥 Reportes</button><button data-t="ajustes">⚙️ Ajustes</button></div>
+<section id="t-rutas"><div class="card"><div class="row"><b>Resumen por ruta</b><input type="date" id="rFecha"><button id="rGo" class="pri">🔄 Actualizar</button><small>Toca una ruta para ver su detalle.</small></div><div class="scroll" id="rBody" style="margin-top:10px"></div></div></section>
+<section id="t-comp" class="hide"><div class="card"><div class="row"><b>Comparativo entre rutas</b><button class="ln" data-p="hoy">Hoy</button><button class="ln" data-p="ayer">Ayer</button><button class="ln" data-p="7">Últimos 7 días</button><button class="ln" data-p="mes">Este mes</button><button class="ln" data-p="mesant">Mes anterior</button></div><div class="row" style="margin-top:8px">Del <input type="date" id="kDe"> al <input type="date" id="kA"><button class="pri" id="kGo">Consultar</button></div><div id="kBody" class="scroll" style="margin-top:10px"></div></div></section>
+<section id="t-mapa" class="hide"><div class="card"><div class="row"><b>Mapa de visitas</b><input type="date" id="mFecha"><select id="mRuta"></select><label class="row" style="gap:4px"><input type="checkbox" id="mV" checked>Con venta</label><label class="row" style="gap:4px"><input type="checkbox" id="mS" checked>Sin venta</label><label class="row" style="gap:4px"><input type="checkbox" id="mP" checked>Por visitar</label><label class="row" style="gap:4px"><input type="checkbox" id="mL" checked>Recorrido</label><button class="pri" id="mGo">Mostrar</button></div><div id="mInfo" class="mut" style="margin:8px 0"></div><div id="mapa"></div></div></section>
+<section id="t-cobr" class="hide"><div class="card"><div class="row"><b>Cobranza pendiente</b><select id="bRuta"></select><button class="pri" id="bGo">🔄 Actualizar</button></div><div id="bBody" class="scroll" style="margin-top:10px"></div></div></section>
+<section id="t-cortes" class="hide"><div class="card"><div class="row"><b>Cortes cerrados</b>Del <input type="date" id="tDe"> al <input type="date" id="tA"><select id="tRuta"></select><button class="pri" id="tGo">Consultar</button></div><div id="tBody" class="scroll" style="margin-top:10px"></div></div></section>
 <section id="t-clientes" class="hide"><div class="card"><div class="row"><button id="cLoad" class="pri">📥 Cargar base (Excel)</button><button id="cNew">➕ Nuevo cliente</button><select id="cRuta"></select><input id="cQ" placeholder="🔎 Buscar cliente, colonia, calle o teléfono" style="flex:1;min-width:200px"><button id="cRef" class="ln">🔄</button></div><div id="cInfo" class="mut" style="margin:8px 0"></div><div class="scroll" id="cBody"></div><div class="row" style="margin-top:8px"><button id="cMore" class="ln hide">Mostrar más</button></div></div></section>
 <section id="t-catalogo" class="hide"><div class="card"><div class="row"><button id="pNew" class="pri">➕ Nuevo producto</button><button id="pSeed" class="ln">📦 Cargar catálogo inicial (9 productos con foto)</button><button id="pRef" class="ln">🔄</button></div><div id="pInfo" class="mut" style="margin:8px 0"></div><div id="pBody"></div></div></section>
+<section id="t-reportes" class="hide"><div class="card"><div class="row"><b>Reportes en Excel</b>Del <input type="date" id="xDe"> al <input type="date" id="xA"><select id="xRuta"></select></div><div class="row" style="margin-top:12px" id="xBtns"><button class="pri" data-x="tickets">🧾 Ventas (tickets y productos)</button><button class="pri" data-x="prod">📦 Ventas por producto y ruta</button><button class="pri" data-x="sinventa">🚫 Visitas sin venta</button><button class="pri" data-x="cortes">📋 Cortes</button><button class="pri" data-x="inv">🗃️ Inventarios</button><button class="pri" data-x="cobr">💰 Cobranza pendiente</button><button class="pri" data-x="clientes">👥 Base de clientes (con GPS)</button></div><div id="xInfo" class="mut" style="margin-top:10px"></div></div></section>
+<section id="t-ajustes" class="hide"><div class="card"><b>📍 Captura automática de GPS</b><div class="mut" style="margin:6px 0 10px">Guarda en silencio la ubicación del cliente al cerrar una venta o una visita sin venta. Los teléfonos aplican el cambio la próxima vez que sincronizan.</div><label class="row" style="gap:8px;font-weight:700"><input type="checkbox" id="gAll" style="width:auto;transform:scale(1.3)"> Activada para todas las rutas</label><div id="gBody" class="scroll" style="margin-top:12px"></div></div></section>
 </main>
 <div id="modal" class="hide"><div class="box"><h3 id="mT"></h3><div id="mB"></div><div id="mBt" class="row"></div></div></div>
 <div id="toast"></div><input type="file" id="fx" accept=".xlsx,.csv" hidden><input type="file" id="fi" accept="image/*" hidden>
@@ -245,7 +259,7 @@ const ROUTES=['1','4','5','6','7','10','11','13'];
 const safeId=x=>String(x).replace(/[\/\s]/g,'_');
 const ADM={cli:[],prod:[],cliLoaded:false,show:150};
 const toast=m=>{const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3500)};
-function modal(title,html,btns){return new Promise(res=>{$('#mT').textContent=title;$('#mB').innerHTML=html;const bt=$('#mBt');bt.innerHTML='';btns.forEach(([l,v,c])=>{const b=document.createElement('button');b.textContent=l;b.className=c||'ln';b.onclick=()=>{$('#modal').classList.add('hide');res(v)};bt.appendChild(b)});$('#modal').classList.remove('hide')})}
+function modal(title,html,btns,wide){return new Promise(res=>{$('#mT').textContent=title;$('#modal .box').style.width=wide?'min(980px,100%)':'';$('#mB').innerHTML=html;const bt=$('#mBt');bt.innerHTML='';btns.forEach(([l,v,c])=>{const b=document.createElement('button');b.textContent=l;b.className=c||'ln';b.onclick=()=>{$('#modal').classList.add('hide');res(v)};bt.appendChild(b)});$('#modal').classList.remove('hide')})}
 const inp=(id,l,v='',ty='text')=>`<label>${l}<input id="${id}" type="${ty}" value="${esc(v)}"></label>`;
 const gv=id=>document.getElementById(id).value.trim();
 const fmtTs=v=>{const d=v&&v.toDate?v.toDate():null;return d?d.toLocaleString('es-MX',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'—'};
@@ -268,7 +282,11 @@ FB={
  async all(col){return rows(await getDocs(collection(db,col)))},
  async where(col,f,v){return rows(await getDocs(query(collection(db,col),where(f,'==',v))))},
  async setMany(items,prog){for(let i=0;i<items.length;i+=400){const ch=items.slice(i,i+400),b=writeBatch(db);ch.forEach(it=>{const r=doc(db,it.c,it.id);it.m==='merge'?b.set(r,prep(it.d),{merge:true}):b.set(r,prep(it.d))});await b.commit();prog&&prog(Math.min(i+400,items.length),items.length)}},
- async del(col,id){await deleteDoc(doc(db,col,id))}
+ async del(col,id){await deleteDoc(doc(db,col,id))},
+ async range(col,f,a,b){return rows(await getDocs(query(collection(db,col),where(f,'>=',a),where(f,'<=',b))))},
+ async anyOf(col,f,vals){return rows(await getDocs(query(collection(db,col),where(f,'in',vals))))},
+ async get(col,id){const s=await getDoc(doc(db,col,id));return s.exists()?s.data():null},
+ async put(col,id,d){await setDoc(doc(db,col,id),prep(d))}
 };return FB})();return fbP}
 
 /* ---------- Acceso ---------- */
@@ -278,17 +296,43 @@ async function doLogin(){const m=$('#lgMail').value.trim(),pw=$('#lgPass').value
 try{const f=await initFB();enter(await f.login(m,pw));$('#lgPass').value=''}catch(e){$('#lgErr').textContent=lgMsg(e&&e.code||'')}$('#lgGo').disabled=false}
 $('#lgGo').onclick=doLogin;$('#lgPass').onkeydown=e=>{if(e.key==='Enter')doLogin()};
 $('#bOut').onclick=async()=>{try{await FB.logout()}catch(e){}location.reload()};
-$$('#tabs button').forEach(b=>b.onclick=()=>{$$('#tabs button').forEach(x=>x.classList.toggle('on',x===b));['rutas','clientes','catalogo'].forEach(t=>$('#t-'+t).classList.toggle('hide',t!==b.dataset.t));if(b.dataset.t==='clientes'&&!ADM.cliLoaded)loadClientes();if(b.dataset.t==='catalogo')loadCat();if(b.dataset.t==='rutas')loadRutas()});
+const LOAD={rutas:()=>loadRutas(),comp:()=>initComp(),mapa:()=>initMapa(),cobr:()=>loadCobr(),cortes:()=>initCortes(),clientes:()=>{if(!ADM.cliLoaded)loadClientes()},catalogo:()=>loadCat(),reportes:()=>initRep(),ajustes:()=>loadAjustes()};
+$$('#tabs button').forEach(b=>b.onclick=()=>{$$('#tabs button').forEach(x=>x.classList.toggle('on',x===b));Object.keys(LOAD).forEach(t=>$('#t-'+t).classList.toggle('hide',t!==b.dataset.t));LOAD[b.dataset.t]()});
 
-/* ---------- Rutas ---------- */
+
+/* ---------- Utilidades ---------- */
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const addD=(f,n)=>{const d=new Date(f+'T12:00:00');d.setDate(d.getDate()+n);return ymd(d)};
+const dowKey=f=>{const g=new Date(f+'T12:00:00').getDay();return g===0?null:DK[g-1]};
+const gmap=g=>g&&g.lat!=null?`<a href="https://www.google.com/maps?q=${g.lat},${g.lon}" target="_blank" rel="noopener">${+g.acc?'±'+Math.round(g.acc)+' m':'ver mapa'}</a>`:'<span class="mut">—</span>';
+const pagoTxt=p=>!p?'':p.st==='pend'?'Pendiente':p.st==='credito'?'Crédito':(p.m||'');
+const pagoBadge=p=>!p?'':p.st==='pend'?'<span class="badge warn">Pendiente</span>':p.st==='credito'?'<span class="badge warn">Crédito</span>':`<span class="badge ok">${esc(p.m||'Pagado')}</span>`;
+const cajasDe=v=>(v.it||[]).reduce((a,i)=>a+(+i.cj||0),0);
+const rutaSel=(id,todas)=>{$('#'+id).innerHTML=(todas?'<option value="">Todas las rutas</option>':'')+ROUTES.map(r=>`<option value="${r}">Ruta ${r}</option>`).join('')};
+['mRuta','bRuta','tRuta','xRuta'].forEach(id=>rutaSel(id,true));
+const xlsxOut=(name,sheets)=>{const wb=XLSX.utils.book_new();sheets.forEach(([n,aoa])=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(aoa),n));XLSX.writeFile(wb,name)};
+const errTxt=e=>esc(e&&(e.code||e.message)||'error');
+
+/* ---------- Resumen y detalle de ruta ---------- */
 async function loadRutas(){const f=$('#rFecha').value||(($('#rFecha').value=hoy()),hoy());$('#rBody').innerHTML='<small>Cargando…</small>';
 try{const[cli,vt,vi,es,co]=await Promise.all([ADM.cliLoaded?ADM.cli:FB.all('clientes'),FB.where('ventas','fecha',f),FB.where('visitas','fecha',f),FB.all('estado'),FB.where('cortes','fecha',f)]);if(!ADM.cliLoaded){ADM.cli=cli;ADM.cliLoaded=true}
-let T={cl:0,tk:0,imp:0,cj:0,sv:0};
-const rows=ROUTES.map(r=>{const c=cli.filter(x=>String(x.ruta)===r).length,v=vt.filter(x=>String(x.ruta)===r&&!x.anulado),imp=v.reduce((a,x)=>a+(+x.tot||0),0),cj=v.reduce((a,x)=>a+(x.it||[]).reduce((b,i)=>b+(+i.cj||0),0),0),sv=vi.filter(x=>String(x.ruta)===r&&!x.anulado).length,e=es.find(x=>x._id===r),cc=co.find(x=>String(x.ruta)===r);T.cl+=c;T.tk+=v.length;T.imp+=imp;T.cj+=cj;T.sv+=sv;
-return`<tr><td><b>Ruta ${r}</b></td><td class="num">${c}</td><td class="num">${v.length}</td><td class="num">${C1(cj)}</td><td class="num"><b>${MX(imp)}</b></td><td class="num">${sv}</td><td>${cc?'<span class="badge ok">cerrado</span>':'<span class="badge warn">abierto</span>'}</td><td>${e?fmtTs(e.ultimaSync):'<span class="mut">sin sincronizar</span>'}</td></tr>`}).join('');
+ADM.day={f,vt,vi,es,co};let T={cl:0,tk:0,imp:0,cj:0,sv:0};
+const rows=ROUTES.map(r=>{const c=cli.filter(x=>String(x.ruta)===r).length,v=vt.filter(x=>String(x.ruta)===r&&!x.anulado),imp=v.reduce((a,x)=>a+(+x.tot||0),0),cj=v.reduce((a,x)=>a+cajasDe(x),0),sv=vi.filter(x=>String(x.ruta)===r&&!x.anulado).length,e=es.find(x=>x._id===r),cc=co.find(x=>String(x.ruta)===r);T.cl+=c;T.tk+=v.length;T.imp+=imp;T.cj+=cj;T.sv+=sv;
+return`<tr class="clk" data-r="${r}"><td><b>Ruta ${r}</b></td><td class="num">${c}</td><td class="num">${v.length}</td><td class="num">${C1(cj)}</td><td class="num"><b>${MX(imp)}</b></td><td class="num">${sv}</td><td>${cc?'<span class="badge ok">cerrado</span>':'<span class="badge warn">abierto</span>'}</td><td>${e?fmtTs(e.ultimaSync):'<span class="mut">sin sincronizar</span>'}</td></tr>`}).join('');
 $('#rBody').innerHTML=`<table><thead><tr><th>Ruta</th><th class="num">Clientes</th><th class="num">Tickets</th><th class="num">Cajas</th><th class="num">Venta</th><th class="num">Sin venta</th><th>Corte</th><th>Última sync</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td><b>Total</b></td><td class="num"><b>${T.cl}</b></td><td class="num"><b>${T.tk}</b></td><td class="num"><b>${C1(T.cj)}</b></td><td class="num"><b>${MX(T.imp)}</b></td><td class="num"><b>${T.sv}</b></td><td></td><td></td></tr></tfoot></table>`}
-catch(e){$('#rBody').innerHTML=`<small style="color:#b3261e">No se pudo cargar (${esc(e.code||e.message||'error')}).</small>`}}
+catch(e){$('#rBody').innerHTML=`<small style="color:#b3261e">No se pudo cargar (${errTxt(e)}).</small>`}}
 $('#rGo').onclick=loadRutas;$('#rFecha').onchange=loadRutas;
+$('#rBody').onclick=e=>{const tr=e.target.closest('tr[data-r]');if(tr)rutaDetalle(tr.dataset.r)};
+async function rutaDetalle(r){const D=ADM.day;if(!D)return;const f=D.f;
+const vt=D.vt.filter(x=>String(x.ruta)===r).sort((a,b)=>String(a.h).localeCompare(String(b.h))),vi=D.vi.filter(x=>String(x.ruta)===r).sort((a,b)=>String(a.h).localeCompare(String(b.h))),cc=D.co.find(x=>String(x.ruta)===r);
+let inv=null;try{inv=await FB.get('inventarios',safeId(r+'_'+f))}catch(e){}
+const ok=vt.filter(x=>!x.anulado),imp=ok.reduce((a,x)=>a+(+x.tot||0),0),cj=ok.reduce((a,x)=>a+cajasDe(x),0),k=dowKey(f),prog=ADM.cli.filter(c=>String(c.ruta)===r&&k&&(c.dias||[]).includes(k)).length,vis=new Set([...ok.map(x=>x.cid),...vi.filter(x=>!x.anulado).map(x=>x.cid)]).size,pend=ok.filter(x=>x.pago&&(x.pago.st==='pend'||x.pago.st==='credito')).reduce((a,x)=>a+(+x.tot||0),0);
+const html=`<div class="kpis"><div class="kpi"><b>${MX(imp)}</b><small>Venta</small></div><div class="kpi"><b>${ok.length}</b><small>Tickets</small></div><div class="kpi"><b>${C1(cj)}</b><small>Cajas</small></div><div class="kpi"><b>${ok.length?MX(imp/ok.length):'—'}</b><small>Ticket promedio</small></div><div class="kpi"><b>${vis} / ${prog}</b><small>Visitados / programados</small></div><div class="kpi"><b>${MX(pend)}</b><small>Por cobrar</small></div></div>
+<h4>Tickets</h4>${vt.length?`<div class="scroll"><table><thead><tr><th>Hora</th><th>Cliente</th><th class="num">Cajas</th><th class="num">Total</th><th>Pago</th><th>GPS</th></tr></thead><tbody>${vt.map(x=>`<tr${x.anulado?' style="opacity:.5;text-decoration:line-through"':''}><td>${esc(x.h||'')}</td><td>${esc(x.cli||'')}<br><small>${(x.it||[]).map(i=>i.cj+' × '+esc(i.n)).join(' · ')}</small></td><td class="num">${C1(cajasDe(x))}</td><td class="num">${MX(x.tot)}</td><td>${x.anulado?'<span class="badge">anulado</span>':pagoBadge(x.pago)}</td><td>${gmap(x.gps)}</td></tr>`).join('')}</tbody></table></div>`:'<small>Sin tickets en esta fecha.</small>'}
+<h4>Visitas sin venta</h4>${vi.length?`<table><thead><tr><th>Hora</th><th>Cliente</th><th>Motivo</th><th>GPS</th></tr></thead><tbody>${vi.map(x=>`<tr${x.anulado?' style="opacity:.5"':''}><td>${esc(x.h||'')}</td><td>${esc(x.cli||'')}</td><td>${esc(x.m||'')}</td><td>${gmap(x.gps)}</td></tr>`).join('')}</tbody></table>`:'<small>Ninguna.</small>'}
+<h4>Inventario del día ${inv&&inv.cerrado?'<span class="badge ok">cerrado</span>':''}</h4>${inv&&inv.rows?`<table><thead><tr><th>Producto</th><th class="num">Inicial</th><th class="num">Vendido</th><th class="num">Final</th></tr></thead><tbody>${inv.rows.map(x=>`<tr><td>${esc(x.n)}</td><td class="num">${C1(x.ini)}</td><td class="num">${C1(x.vend)}</td><td class="num"><b>${C1(x.fin)}</b></td></tr>`).join('')}</tbody></table>`:'<small>Aún no hay inventario sincronizado.</small>'}
+${cc?`<h4>Corte</h4><small>Corte cerrado. Revisa el detalle en la pestaña Cortes.</small>`:''}`;
+await modal(`Ruta ${r} · ${f}`,html,[['Cerrar',0,'pri']],true)}
 
 /* ---------- Clientes ---------- */
 $('#cRuta').innerHTML='<option value="">Todas las rutas</option>'+ROUTES.map(r=>`<option value="${r}">Ruta ${r}</option>`).join('');
@@ -343,6 +387,98 @@ try{await FB.del('productos',p._id);await loadCat();toast('Producto eliminado')}
 $('#pNew').onclick=()=>prodForm(null);
 $('#pSeed').onclick=async()=>{if(!await modal('Cargar catálogo inicial',`Se cargarán los <b>${A.prods.length}</b> productos de la app con sus fotos.${ADM.prod.length?'<br><small>Los que ya existan con el mismo nombre se sobrescriben.</small>':''}`,[['Cancelar',0,'ln'],['Cargar',1,'pri']]))return;
 try{const items=A.prods.map((p,i)=>({c:'productos',id:safeId(norm(p.n)),d:{n:p.n,pr:p.pr,pz:p.pz,pu:p.pu,ps:p.ps,orden:i+1,activo:true,img:imgFor(p.n).u||null,upd:'__TS__'},m:'set'}));await FB.setMany(items);await loadCat();toast('✔ Catálogo inicial cargado')}catch(e){toast('⚠ No se pudo cargar ('+(e.code||'error')+')')}};
+
+
+/* ---------- Comparativo ---------- */
+function initComp(){if(!$('#kDe').value){$('#kDe').value=addD(hoy(),-6);$('#kA').value=hoy();loadComp()}}
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const t=hoy(),p=b.dataset.p;let a=t,z=t;if(p==='ayer')a=z=addD(t,-1);else if(p==='7')a=addD(t,-6);else if(p==='mes')a=t.slice(0,8)+'01';else if(p==='mesant'){const d=new Date(t+'T12:00:00');d.setDate(1);d.setMonth(d.getMonth()-1);a=ymd(d);const e=new Date(d);e.setMonth(e.getMonth()+1);e.setDate(0);z=ymd(e)}$('#kDe').value=a;$('#kA').value=z;loadComp()});
+$('#kGo').onclick=loadComp;
+async function loadComp(){const a=$('#kDe').value,z=$('#kA').value;if(!a||!z||a>z)return toast('Revisa las fechas');$('#kBody').innerHTML='<small>Cargando…</small>';
+try{const[vt,vi,cli]=await Promise.all([FB.range('ventas','fecha',a,z),FB.range('visitas','fecha',a,z),ADM.cliLoaded?ADM.cli:FB.all('clientes')]);if(!ADM.cliLoaded){ADM.cli=cli;ADM.cliLoaded=true}
+const R=ROUTES.map(r=>{const v=vt.filter(x=>String(x.ruta)===r&&!x.anulado),s=vi.filter(x=>String(x.ruta)===r&&!x.anulado),imp=v.reduce((q,x)=>q+(+x.tot||0),0),cj=v.reduce((q,x)=>q+cajasDe(x),0),visV=new Set(v.map(x=>x.fecha+'|'+x.cid)).size,visS=new Set(s.map(x=>x.fecha+'|'+x.cid)).size,vis=visV+visS,dias=new Set([...v.map(x=>x.fecha),...s.map(x=>x.fecha)]).size;
+return{r,imp,cj,tk:v.length,visV,visS,vis,efe:vis?visV/vis*100:0,prom:v.length?imp/v.length:0,dia:dias?imp/dias:0,dias,cl:cli.filter(c=>String(c.ruta)===r).length}}).sort((x,y)=>y.imp-x.imp);
+const mx=Math.max(1,...R.map(x=>x.imp)),T=R.reduce((q,x)=>({imp:q.imp+x.imp,cj:q.cj+x.cj,tk:q.tk+x.tk,vis:q.vis+x.vis,visV:q.visV+x.visV}),{imp:0,cj:0,tk:0,vis:0,visV:0});
+$('#kBody').innerHTML=`<table><thead><tr><th>#</th><th>Ruta</th><th>Venta</th><th class="num">Cajas</th><th class="num">Tickets</th><th class="num">Ticket prom.</th><th class="num">Visitas</th><th class="num">Efectividad</th><th class="num">Venta / día</th><th class="num">Días activos</th></tr></thead><tbody>${R.map((x,i)=>`<tr><td>${x.imp>0?['🥇','🥈','🥉'][i]||i+1:''}</td><td><b>Ruta ${x.r}</b></td><td><div class="row" style="flex-wrap:nowrap;gap:8px"><div class="bw"><div class="bar" style="width:${x.imp/mx*100}%"></div></div><b>${MX(x.imp)}</b></div></td><td class="num">${C1(x.cj)}</td><td class="num">${x.tk}</td><td class="num">${x.tk?MX(x.prom):'—'}</td><td class="num">${x.vis}</td><td class="num">${x.vis?x.efe.toFixed(0)+'%':'—'}</td><td class="num">${x.dias?MX(x.dia):'—'}</td><td class="num">${x.dias}</td></tr>`).join('')}</tbody><tfoot><tr><td></td><td><b>Total</b></td><td><b>${MX(T.imp)}</b></td><td class="num"><b>${C1(T.cj)}</b></td><td class="num"><b>${T.tk}</b></td><td class="num"><b>${T.tk?MX(T.imp/T.tk):'—'}</b></td><td class="num"><b>${T.vis}</b></td><td class="num"><b>${T.vis?(T.visV/T.vis*100).toFixed(0)+'%':'—'}</b></td><td></td><td></td></tr></tfoot></table><small class="mut">Efectividad = visitas con venta ÷ visitas totales. No cuenta tickets anulados.</small>`}
+catch(e){$('#kBody').innerHTML=`<small style="color:#b3261e">No se pudo cargar (${errTxt(e)}).</small>`}}
+
+/* ---------- Mapa de visitas ---------- */
+const RCOL=['#d9261c','#2563eb','#7c3aed','#0891b2','#c2410c','#4d7c0f','#be185d','#0f766e'];
+let leafP=null;function loadLeaflet(){if(window.L)return Promise.resolve(window.L);if(leafP)return leafP;leafP=new Promise((res,rej)=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(l);const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';s.onload=()=>res(window.L);s.onerror=()=>{leafP=null;rej(new Error('leaflet'))};document.head.appendChild(s)});return leafP}
+function initMapa(){if(!$('#mFecha').value)$('#mFecha').value=hoy();if(ADM.map)setTimeout(()=>ADM.map.invalidateSize(),50)}
+$('#mGo').onclick=drawMapa;
+async function drawMapa(){const f=$('#mFecha').value||hoy(),r=$('#mRuta').value;$('#mInfo').textContent='Cargando…';
+try{const[vt,vi,cli]=await Promise.all([FB.where('ventas','fecha',f),FB.where('visitas','fecha',f),ADM.cliLoaded?ADM.cli:FB.all('clientes')]);if(!ADM.cliLoaded){ADM.cli=cli;ADM.cliLoaded=true}
+const okR=x=>!r||String(x.ruta)===r,cOf=cid=>ADM.cli.find(c=>(c.cid||c._id)===cid),P=[],seen=new Set();
+const gOf=(x)=>{if(x.gps&&x.gps.lat!=null)return{lat:+x.gps.lat,lon:+x.gps.lon,acc:x.gps.acc,src:'GPS'};const c=cOf(x.cid);return c&&c.lat!=null?{lat:+c.lat,lon:+c.lon,acc:0,src:'cliente'}:null};
+if($('#mV').checked)vt.filter(x=>okR(x)&&!x.anulado).forEach(x=>{seen.add(x.cid);const g=gOf(x);if(g)P.push({k:'v',ruta:String(x.ruta),h:x.h||'',...g,tx:`<b>${esc(x.cli||'')}</b><br>${esc(x.h||'')} · Ruta ${esc(x.ruta)}<br>${MX(x.tot)} · ${C1(cajasDe(x))} cajas · ${esc(pagoTxt(x.pago))}`})});
+else vt.filter(x=>okR(x)&&!x.anulado).forEach(x=>seen.add(x.cid));
+if($('#mS').checked)vi.filter(x=>okR(x)&&!x.anulado).forEach(x=>{seen.add(x.cid);const g=gOf(x);if(g)P.push({k:'s',ruta:String(x.ruta),h:x.h||'',...g,tx:`<b>${esc(x.cli||'')}</b><br>${esc(x.h||'')} · Ruta ${esc(x.ruta)}<br>Sin venta: ${esc(x.m||'')}`})});
+else vi.filter(x=>okR(x)&&!x.anulado).forEach(x=>seen.add(x.cid));
+const k=dowKey(f);let nP=0;if($('#mP').checked&&k)ADM.cli.filter(c=>okR(c)&&(c.dias||[]).includes(k)&&!seen.has(c.cid||c._id)&&c.lat!=null).forEach(c=>{nP++;P.push({k:'p',ruta:String(c.ruta),h:'',lat:+c.lat,lon:+c.lon,acc:0,tx:`<b>${esc(c.nom)}</b><br>Ruta ${esc(c.ruta)} · por visitar<br>${esc([c.calle,c.num,c.col].filter(Boolean).join(' '))}`})});
+const nV=P.filter(p=>p.k==='v').length,nS=P.filter(p=>p.k==='s').length;
+$('#mInfo').innerHTML=`<span class="badge ok">${nV} con venta</span> <span class="badge">${nS} sin venta</span> <span class="badge warn">${nP} por visitar</span>${P.length?'':' · No hay puntos con ubicación para esta fecha y ruta.'}`;
+let L;try{L=await loadLeaflet()}catch(e){$('#mInfo').innerHTML+='<br><small style="color:#b3261e">No se pudo cargar el mapa (necesita internet). Lista de puntos:</small>';$('#mapa').innerHTML='<div style="padding:10px;overflow:auto;height:100%">'+P.map(p=>`<div>${p.k==='v'?'🟢':p.k==='s'?'⚪':'🔴'} ${p.tx.replace(/<br>/g,' · ')} · ${gmap(p)}</div>`).join('')+'</div>';return}
+if(!ADM.map){ADM.map=L.map('mapa').setView([23.2494,-106.4111],12);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(ADM.map);ADM.lg=L.layerGroup().addTo(ADM.map)}
+ADM.lg.clearLayers();setTimeout(()=>ADM.map.invalidateSize(),30);
+const col={v:'#2e9d57',s:'#8a8a8a',p:'#d9261c'};
+P.forEach(p=>L.circleMarker([p.lat,p.lon],{radius:p.k==='p'?6:9,color:'#fff',weight:2,fillColor:col[p.k],fillOpacity:.95}).bindPopup(p.tx+(p.src==='cliente'?'<br><small>Ubicación del cliente (sin GPS en la visita)</small>':p.acc?`<br><small>GPS ±${Math.round(p.acc)} m</small>`:'')).addTo(ADM.lg));
+if($('#mL').checked){const por={};P.filter(p=>p.k!=='p'&&p.h).forEach(p=>(por[p.ruta]=por[p.ruta]||[]).push(p));Object.entries(por).forEach(([rr,a])=>{a.sort((x,y)=>x.h.localeCompare(y.h));if(a.length>1)L.polyline(a.map(p=>[p.lat,p.lon]),{color:RCOL[ROUTES.indexOf(rr)%8],weight:3,opacity:.65}).addTo(ADM.lg)})}
+if(P.length)ADM.map.fitBounds(L.latLngBounds(P.map(p=>[p.lat,p.lon])).pad(.15),{maxZoom:16})}
+catch(e){$('#mInfo').innerHTML=`<span style="color:#b3261e">No se pudo cargar (${errTxt(e)}).</span>`}}
+
+/* ---------- Cobranza ---------- */
+$('#bGo').onclick=loadCobr;$('#bRuta').onchange=loadCobr;
+async function loadCobr(){const r=$('#bRuta').value;$('#bBody').innerHTML='<small>Cargando…</small>';
+try{const L=(await FB.anyOf('ventas','pago.st',['pend','credito'])).filter(x=>!x.anulado&&(!r||String(x.ruta)===r)).sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha))||String(a.h).localeCompare(String(b.h)));ADM.cobr=L;
+const age=f=>Math.max(0,Math.round((new Date(hoy()+'T12:00:00')-new Date(f+'T12:00:00'))/864e5)),tot=L.reduce((a,x)=>a+(+x.tot||0),0),por=ROUTES.map(q=>({q,n:L.filter(x=>String(x.ruta)===q).length,t:L.filter(x=>String(x.ruta)===q).reduce((a,x)=>a+(+x.tot||0),0)})).filter(x=>x.n);
+$('#bBody').innerHTML=L.length?`<div class="kpis"><div class="kpi"><b>${MX(tot)}</b><small>Total por cobrar</small></div><div class="kpi"><b>${L.length}</b><small>Tickets</small></div>${por.map(x=>`<div class="kpi"><b>${MX(x.t)}</b><small>Ruta ${x.q} · ${x.n}</small></div>`).join('')}</div><table><thead><tr><th>Fecha</th><th>Ruta</th><th>Cliente</th><th class="num">Total</th><th>Estado</th><th class="num">Antigüedad</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.fecha)} <small>${esc(x.h||'')}</small></td><td>${esc(x.ruta)}</td><td>${esc(x.cli||'')}</td><td class="num"><b>${MX(x.tot)}</b></td><td>${pagoBadge(x.pago)}</td><td class="num">${age(x.fecha)} día(s)</td></tr>`).join('')}</tbody></table>`:'<small>🎉 No hay cobranza pendiente.</small>'}
+catch(e){$('#bBody').innerHTML=`<small style="color:#b3261e">No se pudo cargar (${errTxt(e)}).</small>`}}
+
+/* ---------- Cortes ---------- */
+function initCortes(){if(!$('#tDe').value){$('#tDe').value=addD(hoy(),-6);$('#tA').value=hoy();loadCortes()}}
+$('#tGo').onclick=loadCortes;
+async function loadCortes(){const a=$('#tDe').value,z=$('#tA').value,r=$('#tRuta').value;if(!a||!z||a>z)return toast('Revisa las fechas');$('#tBody').innerHTML='<small>Cargando…</small>';
+try{const L=(await FB.range('cortes','fecha',a,z)).filter(c=>!r||String(c.ruta)===r).sort((x,y)=>String(y.fecha).localeCompare(String(x.fecha))||(+x.ruta-+y.ruta));ADM.cortes=L;
+$('#tBody').innerHTML=L.length?`<table><thead><tr><th>Fecha</th><th>Ruta</th><th class="num">Tickets</th><th class="num">Cajas</th><th class="num">Venta</th><th class="num">Efectivo contado</th><th class="num">Diferencia</th><th class="num">Efectividad</th><th class="num">Cobertura</th></tr></thead><tbody>${L.map((c,i)=>{const s=c.res||{},ar=c.arq,d=ar&&ar.dif!=null?+ar.dif:null;return`<tr class="clk" data-i="${i}"><td>${esc(c.fecha)}<br><small>${esc(c.dia||'')}</small></td><td><b>${esc(c.ruta)}</b></td><td class="num">${s.tk??''}</td><td class="num">${C1(s.cj||0)}</td><td class="num"><b>${MX(s.imp)}</b></td><td class="num">${ar&&ar.tot!=null?MX(ar.tot):'—'}</td><td class="num">${d==null?'—':d===0?'<span class="badge ok">cuadra</span>':`<span class="badge warn">${d>0?'+':''}${MX(d)}</span>`}</td><td class="num">${s.efe!=null?Math.round(s.efe)+'%':'—'}</td><td class="num">${s.cob!=null?Math.round(s.cob)+'%':'—'}</td></tr>`}).join('')}</tbody></table>`:'<small>No hay cortes en ese rango.</small>'}
+catch(e){$('#tBody').innerHTML=`<small style="color:#b3261e">No se pudo cargar (${errTxt(e)}).</small>`}}
+$('#tBody').onclick=e=>{const tr=e.target.closest('tr[data-i]');if(tr)corteDetalle(ADM.cortes[+tr.dataset.i])};
+async function corteDetalle(c){const s=c.res||{},p=s.pay||{},ar=c.arq;
+const html=`<div class="kpis"><div class="kpi"><b>${MX(s.imp)}</b><small>Venta</small></div><div class="kpi"><b>${C1(s.cj||0)}</b><small>Cajas</small></div><div class="kpi"><b>${s.tk??0}</b><small>Tickets</small></div><div class="kpi"><b>${s.cliV??0} / ${s.cli??0}</b><small>Con compra / visitados</small></div><div class="kpi"><b>${s.prog??0}</b><small>Programados</small></div></div>
+<table><tbody><tr><td>Efectivo</td><td class="num">${MX(p.Efectivo||0)}</td><td>Transferencia</td><td class="num">${MX(p.Transferencia||0)}</td></tr><tr><td>Crédito</td><td class="num">${MX(p['Crédito']||0)}</td><td>Pendiente</td><td class="num">${MX(p.Pendiente||0)}</td></tr><tr><td>Efectividad</td><td class="num">${s.efe!=null?Math.round(s.efe)+'%':'—'}</td><td>Cobertura</td><td class="num">${s.cob!=null?Math.round(s.cob)+'%':'—'}</td></tr><tr><td>Ticket promedio</td><td class="num">${MX(s.tkp||0)}</td><td>Drop size</td><td class="num">${C1(s.dsC||0)} cj</td></tr><tr><td>Inventario inicial</td><td class="num">${C1(s.iniCj||0)} cj</td><td>Inventario final</td><td class="num">${C1(s.finCj||0)} cj</td></tr></tbody></table>
+${s.ev?`<h4>Evaluación</h4><div>${esc(s.ev.verd||'')} ${s.ev.lvl?`<span class="badge">${esc(s.ev.lvl)}</span>`:''}</div><small>${esc(s.ev.tx||'')}</small>`:''}
+${s.cb?`<h4>Cuadro básico</h4><small>${esc(s.cb.txt||'')}</small>`:''}
+${ar?`<h4>Arqueo de caja</h4><div>Esperado en efectivo: <b>${MX(ar.esp||0)}</b> · Contado: <b>${MX(ar.tot||0)}</b> · Diferencia: <b>${MX(ar.dif||0)}</b></div>${(ar.den||[]).filter(x=>x&&x.a&&x.a[1]>0).length?`<small>Billetes: ${(ar.den||[]).filter(x=>x&&x.a&&x.a[1]>0).map(x=>x.a[1]+' × '+MX(x.a[0]).replace('.00','')).join(' · ')}${ar.mon?' · Monedas '+MX(ar.mon):''}</small>`:''}`:''}
+<h4>Venta por producto</h4><div class="scroll"><table><thead><tr><th>Producto</th><th class="num">Cajas</th><th class="num">Importe</th><th class="num">Inicial</th><th class="num">Final</th></tr></thead><tbody>${(c.sku||[]).map(x=>`<tr><td>${esc(x.n)}</td><td class="num">${C1(x.cj)}</td><td class="num">${MX(x.imp)}</td><td class="num">${C1(x.ini)}</td><td class="num">${C1(x.fin)}</td></tr>`).join('')}</tbody></table></div>
+${(c.nov||[]).length?`<h4>Visitas sin venta</h4><table><tbody>${c.nov.map(x=>`<tr><td>${esc(x.cli)}</td><td>${esc(x.m)}</td><td>${esc(x.h)}</td></tr>`).join('')}</tbody></table>`:''}
+${(c.adj||[]).length?`<h4>Ajustes de inventario</h4><table><tbody>${c.adj.map(x=>`<tr><td>${esc(x.n)}</td><td class="num">sistema ${C1(x.sis)}</td><td class="num">real ${C1(x.real)}</td></tr>`).join('')}</tbody></table>`:''}`;
+await modal(`Corte · Ruta ${c.ruta} · ${c.fecha}`,html,[['Cerrar',0,'pri']],true)}
+
+/* ---------- Reportes en Excel ---------- */
+function initRep(){if(!$('#xDe').value){$('#xDe').value=addD(hoy(),-6);$('#xA').value=hoy()}}
+$('#xBtns').onclick=async e=>{const b=e.target.closest('button[data-x]');if(!b)return;const a=$('#xDe').value,z=$('#xA').value,r=$('#xRuta').value;if(!a||!z||a>z)return toast('Revisa las fechas');b.disabled=true;$('#xInfo').textContent='Generando reporte…';
+try{const n=await buildReport(b.dataset.x,a,z,r);$('#xInfo').textContent=n===0?'No hay datos para ese rango.':`✔ Reporte generado (${n} filas).`}catch(err){console.error(err);$('#xInfo').innerHTML=`<span style="color:#b3261e">No se pudo generar (${errTxt(err)}).</span>`}b.disabled=false};
+async function buildReport(tipo,a,z,r){const okR=x=>!r||String(x.ruta)===r,nm=`Manantial_${tipo}_${a}_${z}${r?'_R'+r:''}.xlsx`,gl=g=>g&&g.lat!=null?[g.lat,g.lon,g.acc??'']:['','',''];
+if(tipo==='tickets'){const V=(await FB.range('ventas','fecha',a,z)).filter(okR).sort((x,y)=>String(x.fecha+x.h).localeCompare(String(y.fecha+y.h)));if(!V.length)return 0;
+xlsxOut(nm,[['Tickets',[['Fecha','Ruta','Hora','Cliente','Cajas','Total','Forma de pago','Estado de pago','Anulado','GPS lat','GPS lon','Precisión (m)'],...V.map(x=>[x.fecha,x.ruta,x.h||'',x.cli||'',cajasDe(x),+x.tot||0,x.pago?x.pago.m:'',pagoTxt(x.pago),x.anulado?'SI':'',...gl(x.gps)])]],['Productos',[['Fecha','Ruta','Hora','Cliente','Producto','Cajas','Precio caja','Importe','Anulado'],...V.flatMap(x=>(x.it||[]).map(i=>[x.fecha,x.ruta,x.h||'',x.cli||'',i.n,+i.cj||0,+i.pc||0,+i.imp||0,x.anulado?'SI':'']))]]]);return V.length}
+if(tipo==='prod'){const V=(await FB.range('ventas','fecha',a,z)).filter(x=>okR(x)&&!x.anulado);if(!V.length)return 0;const M={};V.forEach(x=>(x.it||[]).forEach(i=>{const m=M[i.n]=M[i.n]||{c:{},imp:0};m.c[x.ruta]=(m.c[x.ruta]||0)+(+i.cj||0);m.imp+=+i.imp||0}));
+const rs=ROUTES.filter(q=>V.some(x=>String(x.ruta)===q)),rows=Object.entries(M).sort((x,y)=>y[1].imp-x[1].imp).map(([n,m])=>[n,...rs.map(q=>m.c[q]||0),rs.reduce((s,q)=>s+(m.c[q]||0),0),r2(m.imp)]);
+xlsxOut(nm,[['Por producto',[['Producto',...rs.map(q=>'Ruta '+q+' (cajas)'),'Total cajas','Importe total'],...rows]]]);return rows.length}
+if(tipo==='sinventa'){const V=(await FB.range('visitas','fecha',a,z)).filter(okR).sort((x,y)=>String(x.fecha+x.h).localeCompare(String(y.fecha+y.h)));if(!V.length)return 0;xlsxOut(nm,[['Sin venta',[['Fecha','Ruta','Hora','Cliente','Motivo','GPS lat','GPS lon','Precisión (m)','Anulado'],...V.map(x=>[x.fecha,x.ruta,x.h||'',x.cli||'',x.m||'',...gl(x.gps),x.anulado?'SI':''])]]]);return V.length}
+if(tipo==='cortes'){const C=(await FB.range('cortes','fecha',a,z)).filter(okR).sort((x,y)=>String(x.fecha).localeCompare(String(y.fecha))||(+x.ruta-+y.ruta));if(!C.length)return 0;
+xlsxOut(nm,[['Cortes',[['Fecha','Ruta','Día','Tickets','Cajas','Venta','Efectivo','Transferencia','Crédito','Pendiente','Efectivo contado','Diferencia','Programados','Visitados','Con compra','Cobertura %','Efectividad %','Ticket promedio','Drop size','Cuadro básico %','Evaluación'],...C.map(c=>{const s=c.res||{},p=s.pay||{},ar=c.arq||{};return[c.fecha,c.ruta,c.dia||'',s.tk??'',s.cj??'',s.imp??'',p.Efectivo||0,p.Transferencia||0,p['Crédito']||0,p.Pendiente||0,ar.tot??'',ar.dif??'',s.prog??'',s.cli??'',s.cliV??'',s.cob??'',s.efe??'',s.tkp??'',s.dsC??'',s.cb&&s.cb.tot!=null?s.cb.tot:'',s.ev?s.ev.verd||'':'']})]]]);return C.length}
+if(tipo==='inv'){const I=(await FB.range('inventarios','fecha',a,z)).filter(okR).sort((x,y)=>String(x.fecha).localeCompare(String(y.fecha))||(+x.ruta-+y.ruta));if(!I.length)return 0;const rows=I.flatMap(x=>(x.rows||[]).map(p=>[x.fecha,x.ruta,p.n,+p.ini||0,+p.vend||0,+p.fin||0,x.cerrado?'SI':'']));xlsxOut(nm,[['Inventarios',[['Fecha','Ruta','Producto','Inicial (cajas)','Vendido (cajas)','Final (cajas)','Día cerrado'],...rows]]]);return rows.length}
+if(tipo==='cobr'){const L=(await FB.anyOf('ventas','pago.st',['pend','credito'])).filter(x=>!x.anulado&&okR(x)).sort((x,y)=>String(x.fecha).localeCompare(String(y.fecha)));if(!L.length)return 0;xlsxOut(nm,[['Cobranza',[['Fecha','Ruta','Hora','Cliente','Total','Estado'],...L.map(x=>[x.fecha,x.ruta,x.h||'',x.cli||'',+x.tot||0,pagoTxt(x.pago)])]]]);return L.length}
+if(tipo==='clientes'){const C=(await FB.all('clientes')).filter(okR).sort((x,y)=>(+x.ruta-+y.ruta)||String(x.nom).localeCompare(String(y.nom)));if(!C.length)return 0;xlsxOut(nm,[['Clientes',[['Ruta','Cliente','Calle','Núm','Colonia','C.P.','Contacto','Teléfono','Días','Giro','Formato','Latitud','Longitud','Origen GPS','Precisión (m)','Última captura GPS'],...C.map(c=>[c.ruta,c.nom,c.calle||'',c.num||'',c.col||'',c.cp||'',c.con||'',c.tel||'',(c.dias||[]).join(' '),c.gi||'',c.fo||'',c.lat??'',c.lon??'',c.geo||'',c.acc??'',c.gt||''])]]]);return C.length}
+return 0}
+
+/* ---------- Ajustes: captura automática de GPS ---------- */
+async function loadAjustes(){$('#gBody').innerHTML='<small>Cargando…</small>';try{const[cfg,es]=await Promise.all([FB.get('config','gps'),FB.all('estado')]);ADM.gps=cfg||{activo:true,rutas:{}};ADM.gps.rutas=ADM.gps.rutas||{};ADM.es=es;renderAj()}catch(e){$('#gBody').innerHTML=`<small style="color:#b3261e">No se pudo cargar (${errTxt(e)}).</small>`}}
+function renderAj(){const g=ADM.gps,all=g.activo!==false;$('#gAll').checked=all;
+$('#gBody').innerHTML=`<table><thead><tr><th>Ruta</th><th>Captura automática</th><th>Estado en el teléfono (última sync)</th></tr></thead><tbody>${ROUTES.map(r=>{const on=g.rutas[r]!==false,eff=all&&on,e=(ADM.es||[]).find(x=>x._id===r),has=e&&e.gpsOff!==undefined,ph=!has?'<span class="mut">sin dato</span>':e.gpsOff?'<span class="badge warn">desactivado</span>':'<span class="badge ok">activo</span>',pend=has&&(!!e.gpsOff!==!eff);
+return`<tr><td><b>Ruta ${r}</b></td><td><label class="sw"><input type="checkbox" data-gr="${r}" style="width:auto;transform:scale(1.25)"${on?' checked':''}> ${eff?'<span class="badge ok">activa</span>':'<span class="badge warn">desactivada</span>'}</label></td><td>${ph}${pend?' <span class="badge">⏳ se aplicará al sincronizar</span>':''}</td></tr>`}).join('')}</tbody></table>`}
+async function saveGps(){try{await FB.put('config','gps',{activo:$('#gAll').checked,rutas:ADM.gps.rutas,upd:'__TS__'});toast('✔ Guardado. Los teléfonos lo aplican al sincronizar')}catch(e){toast('⚠ No se pudo guardar ('+(e.code||'error')+')')}}
+$('#gAll').onchange=()=>{ADM.gps=ADM.gps||{rutas:{}};ADM.gps.activo=$('#gAll').checked;saveGps();renderAj()};
+$('#gBody').onchange=e=>{const c=e.target.closest('[data-gr]');if(!c)return;ADM.gps.rutas[c.dataset.gr]=c.checked;saveGps();renderAj()};
 
 /* ---------- Arranque ---------- */
 $('#lgImg').src=A.logo;$('#hImg').src=A.logo;$('#rFecha').value=hoy();
