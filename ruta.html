@@ -422,7 +422,7 @@ function render(){if(S.auth&&S.auth.ruta){S.ruta=String(S.auth.ruta);const n0=S.
 
 let cur=null,cart={},qk=null,mode='venta';const cartT=()=>r2(Object.entries(cart).reduce((a,[k,cj])=>a+r2(cj*prodBy(k).pr),0));
 function openSheet(c,m){mode=m;cur=c;const p=S.pre[c.id];cart=p?{...p.it}:{};$('#vN').textContent=(m==='pre'?'📝 Preventa · ':'')+c.nom;$('#vA').textContent=addr(c)+(c.con?' · '+c.con:'');$('#bPay').textContent=m==='pre'?'Guardar preventa':'Cobrar';$('#bNo').textContent=m==='pre'?'Eliminar':'Sin venta';$('#bNo').classList.toggle('hide',m==='pre'&&!p);
-$('#vNote').textContent=m==='venta'&&p?`📝 Preventa cargada (${p.f}): edítala si hace falta y cóbrala.`:m==='pre'?'Captura el pedido: se cargará cuando visites al cliente en su día (podrás editarlo).':'';$('#vNote').classList.toggle('hide',!$('#vNote').textContent);$('#venta').classList.remove('hide');$('#venta').scrollTop=0;if(m==='venta'){gVis=Date.now();gStart()}saleUI()}
+$('#vNote').textContent=m==='venta'&&p?`📝 Preventa cargada (${p.f}): edítala si hace falta y cóbrala.`:m==='pre'?'Captura el pedido: se cargará cuando visites al cliente en su día (podrás editarlo).':'';$('#vNote').classList.toggle('hide',!$('#vNote').textContent);$('#venta').classList.remove('hide');$('#venta').scrollTop=0;if(m==='venta'&&!(S.cfg&&S.cfg.gpsOff)){gVis=Date.now();gStart()}saleUI()}
 const openSale=c=>openSheet(c,'venta'),openPre=c=>openSheet(c,'pre');
 function saleUI(){$('#gP').innerHTML=S.prods.map(p=>{const k=pk(p),im=imgFor(p.n).u,st=S.inv[k]||0;return`<div class="tile" data-k="${esc(k)}">${cart[k]?`<span class="bd">${cart[k]}</span>`:''}${S.invOk?`<span class="st">${C1(st)} cj</span>`:''}<div class="ti">${im?`<img src="${im}" alt="">`:'<div style="aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;font-size:40px">🥤</div>'}${cart[k]?`<button class="mn" data-k="${esc(k)}" title="Quitar una caja">−</button>`:''}</div><div class="tn">${esc(p.n)}<span class="tp"><b>${MX(p.pr)}</b> / caja<br>Unit. ${MX(p.pu)} · Sug. ${MX(p.ps)}</span></div></div>`}).join('');
 $('#cart').innerHTML=Object.entries(cart).map(([k,cj])=>{const p=prodBy(k);return`<div class="it" data-k="${esc(k)}"><span>${esc(p.n)}<br><small>${cj} caja(s) × ${MX(p.pr)}</small></span><b>${MX(r2(cj*p.pr))}</b></div>`}).join('');$('#vT').textContent=MX(cartT())}
@@ -795,9 +795,9 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 
 /* ---------- GPS silencioso al cerrar venta / sin venta (funciona sin internet) ---------- */
 let gBuf=[],gW=null,gP=0,gErr=null,gVis=0;
-function gStart(){if(gW!=null||!navigator.geolocation)return;try{gW=navigator.geolocation.watchPosition(p=>{gErr=null;gBuf.push({lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()});if(gBuf.length>60)gBuf.shift()},e=>{gErr=e},{enableHighAccuracy:true,maximumAge:0,timeout:30000})}catch(e){gErr=e}}
+function gStart(){if(S.cfg&&S.cfg.gpsOff){gStop();return}if(gW!=null||!navigator.geolocation)return;try{gW=navigator.geolocation.watchPosition(p=>{gErr=null;gBuf.push({lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()});if(gBuf.length>60)gBuf.shift()},e=>{gErr=e},{enableHighAccuracy:true,maximumAge:0,timeout:30000})}catch(e){gErr=e}}
 function gStop(){if(gW!=null){try{navigator.geolocation.clearWatch(gW)}catch(e){}gW=null}}
-function gSnap(c,tipo,rec){if(!c)return;gStart();gP++;gRun(c,tipo,rec,gVis).catch(()=>{}).finally(()=>{gP--;if(!gP&&!cur)gStop()})}
+function gSnap(c,tipo,rec){if(!c||(S.cfg&&S.cfg.gpsOff))return;gStart();gP++;gRun(c,tipo,rec,gVis).catch(()=>{}).finally(()=>{gP--;if(!gP&&!cur)gStop()})}
 async function gRun(c,tipo,rec,t0){
 const sl=ms=>new Promise(r=>setTimeout(r,ms)),good=()=>gBuf.filter(f=>f.t>=(t0||0)-5000),best=()=>good().reduce((a,f)=>!a||f.acc<a.acc?f:a,null);
 let b=best();for(let i=0;i<16&&(!b||b.acc>10)&&!(gErr&&!b);i++){await sl(500);b=best()}
@@ -809,7 +809,8 @@ if(b.acc<=50||aprox){c.lat=b.lat;c.lon=b.lon;c.geo='gps';c.acc=Math.round(b.acc*
 else{e.ok=false;e.msg='precisión baja (±'+Math.round(b.acc)+' m): no se sobrescribió'}
 if(rec)rec.gps={lat:b.lat,lon:b.lon,acc:Math.round(b.acc*10)/10,h}}
 const L=(S.gpsLog??=[]);L.unshift(e);if(L.length>100)L.length=100;save();gpsTab();if(!$('#t-map').classList.contains('hide'))drawMap();syncSoon()}
-function gpsTab(){const L=S.gpsLog||[];$('#gpsN').textContent=L.length?`· últimos ${Math.min(10,L.length)} de ${L.length}`:'· sin registros';
+function gpsTab(){gpsTab0();if(S.cfg&&S.cfg.gpsOff)$('#gpsN').textContent='· DESACTIVADO por el administrador'}
+function gpsTab0(){const L=S.gpsLog||[];$('#gpsN').textContent=L.length?`· últimos ${Math.min(10,L.length)} de ${L.length}`:'· sin registros';
 $('#gpsL').innerHTML=L.slice(0,10).map(g=>`<div style="padding:6px 0;border-bottom:1px solid var(--line);font-size:12.5px"><b>${esc(g.h)}</b> · ${esc(g.cli)} · <i>${esc(g.tipo)}</i><br>${g.lat!=null?`<a href="https://www.google.com/maps?q=${g.lat},${g.lon}" target="_blank" rel="noopener">${g.lat.toFixed(6)}, ${g.lon.toFixed(6)}</a> · ±${Math.round(g.acc)} m · ${g.ok?'✅ guardado en el cliente':'⚠️ '+esc(g.msg||'')}${g.ok&&g.msg?' · '+esc(g.msg):''}`:`⚠️ ${esc(g.msg||'sin datos')}`}</div>`).join('')||'<small>Aquí verás cada ubicación guardada automáticamente al cerrar una venta o una visita sin venta.</small>'}
 
 /* ---------- Ticket de venta por WhatsApp ---------- */
@@ -874,6 +875,7 @@ Object.assign(c,{gi:r.gi||'',fo:r.fo||'',ruta:String(r.ruta),nom:r.nom||'',calle
 if(r.alta&&!c.alta)c.alta=r.alta;['acc','gt','gv','gx'].forEach(k=>{if(r[k]!=null&&!(k in keep))c[k]=r[k]});
 c.src='fb';if(!pend.has(did))S.sentH['clientes/'+did]=hsh(fsClean({...cliD(c),upd:'__TS__'}))});
 let rm=0;if(rem.clientes.length){S.clients=S.clients.filter(c=>{const drop=!today.has(c.id)&&((c.src==='fb'&&!seen.has(c.id))||(!c.src&&!c.rc));if(drop){rm++;const k='clientes/'+safeId(c.id);S.outbox=S.outbox.filter(x=>x.k!==k);delete S.sentH[k]}return !drop})}
+if(rem.gps!==undefined){const gg=rem.gps,off=!!gg&&(gg.activo===false||(gg.rutas||{})[String(S.auth.ruta)]===false);S.cfg.gpsOff=off;if(off)gStop()}
 let np=0;if(rem.productos.length){const ps=rem.productos.filter(p=>p.activo!==false).sort((a,b)=>((a.orden??999)-(b.orden??999))||String(a.n).localeCompare(String(b.n))).map(p=>({n:p.n,pr:+p.pr||0,pz:+p.pz||1,pu:+p.pu||0,ps:+p.ps||0,...(p.img?{img:p.img}:{})}));if(ps.length){S.prods=ps;np=ps.length;ps.forEach(p=>{const k=pk(p);if(S.invOk){if(S.ini[k]==null)S.ini[k]=0;if(S.inv[k]==null)S.inv[k]=0}})}}
 save();return{c:rem.clientes.length,p:np,rm}}
 function queueDay(rec){if(!S.auth)return 0;queueClients();const r=String(S.auth.ruta),uid=S.auth.uid,f=S.day||hoy();
@@ -908,8 +910,8 @@ window.FB={
  async logout(){await signOut(auth)},
  async pull(ruta){
   if(auth.authStateReady)await auth.authStateReady();if(!auth.currentUser)throw{code:'app/sesion'};
-  const[a,b]=await Promise.all([tmo(getDocs(query(collection(db,'clientes'),where('ruta','==',ruta))),30000),tmo(getDocs(collection(db,'productos')),30000)]);
-  return{clientes:a.docs.map(d=>({_id:d.id,...d.data()})),productos:b.docs.map(d=>({_id:d.id,...d.data()}))};
+  const[a,b,g]=await Promise.all([tmo(getDocs(query(collection(db,'clientes'),where('ruta','==',ruta))),30000),tmo(getDocs(collection(db,'productos')),30000),tmo(getDoc(doc(db,'config','gps')),30000).catch(()=>null)]);
+  return{clientes:a.docs.map(d=>({_id:d.id,...d.data()})),productos:b.docs.map(d=>({_id:d.id,...d.data()})),gps:(g&&g.exists&&g.exists())?g.data():(g===null?undefined:null)};
  },
  async flush(items,info){
   if(auth.authStateReady)await auth.authStateReady();
@@ -923,7 +925,7 @@ window.FB={
     for(const it of ch){try{await tmo(put(it),15000);ok.push(it.k)}catch(e2){bad.push({k:it.k,code:(e2&&e2.code)||'error'});if(e2&&e2.code==='app/timeout')break}}
    }
   }
-  try{await tmo(setDoc(doc(db,'estado',info.ruta),{ruta:info.ruta,uid:u.uid,ultimaSync:serverTimestamp(),pendientes:items.length-ok.length,version:'ruta-etapa1',ua:navigator.userAgent.slice(0,90)}),15000)}catch(e){}
+  try{await tmo(setDoc(doc(db,'estado',info.ruta),{ruta:info.ruta,uid:u.uid,ultimaSync:serverTimestamp(),pendientes:items.length-ok.length,version:'ruta-etapa3',gpsOff:!!info.gpsOff,ua:navigator.userAgent.slice(0,90)}),15000)}catch(e){}
   return{ok,bad};
  }};
 return window.FB}catch(e){console.error('Firebase no cargó',e);return null}finally{fbLoading=null}})();return fbLoading}
@@ -932,7 +934,7 @@ async function syncNow(silent,noQueue,pull){if(!S.auth||syncing)return;
 if(!noQueue)queueDay(null);save();
 if(!navigator.onLine){fbUI();if(!silent)toast('Sin internet: se enviará cuando haya señal');return}
 syncing=true;fbUI();
-try{const FB=window.FB||await initFB();if(!FB){syncing=false;S.sync={...(S.sync||{}),err:'no cargó el servicio (revisa tu internet)'};save();fbUI();if(!silent)toast('No se pudo cargar el servicio de sincronización');return}const items=S.outbox.slice(),res=await FB.flush(items,{ruta:String(S.auth.ruta)});
+try{const FB=window.FB||await initFB();if(!FB){syncing=false;S.sync={...(S.sync||{}),err:'no cargó el servicio (revisa tu internet)'};save();fbUI();if(!silent)toast('No se pudo cargar el servicio de sincronización');return}const items=S.outbox.slice(),res=await FB.flush(items,{ruta:String(S.auth.ruta),gpsOff:!!(S.cfg&&S.cfg.gpsOff)});
 res.ok.forEach(k=>{const it=items.find(x=>x.k===k);S.outbox=S.outbox.filter(x=>x.k!==k);if(it){if(it.d.anulado===true){delete S.sentH[k];delete S.sent[k]}else{S.sentH[k]=it.h;if(it.c==='ventas'||it.c==='visitas')S.sent[k]=1;if(it.c==='clientes'&&it.m==='set'){const cc=S.clients.find(x=>x.id===it.ref);if(cc)cc.src='fb'}}}});
 [S.sent,S.sentH].forEach(o=>{const ks=Object.keys(o);if(ks.length>1500)ks.slice(0,ks.length-1500).forEach(k=>delete o[k])});
 S.sync={...(S.sync||{}),t:hoy()+' '+nowH(),err:res.bad.length?res.bad.map(b=>(b.k?b.k+': ':'')+b.code).slice(0,3).join(' · '):''};let msg='✔ Sincronizado con la base maestra';
