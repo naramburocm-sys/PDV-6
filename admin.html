@@ -37,13 +37,111 @@ table{border-collapse:collapse;width:100%;font-size:14px}th{background:var(--yel
 tr.clk{cursor:pointer}tr.clk:hover td{background:#fff8e3}
 h4{margin:14px 0 6px}.sw{display:inline-flex;align-items:center;gap:6px}
 a{color:#0b57d0}
+
+/* ---------- Dashboard PowerBI Style ---------- */
+main{max-width:1380px}
+.bi-wrap{display:flex;flex-direction:column;gap:12px}
+.bi-slicers{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;box-shadow:0 2px 10px rgba(45,31,13,.04)}
+.bi-slicers .sf{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut);font-weight:600}
+.bi-slicers .sf select,.bi-slicers .sf input{font-size:13px;padding:6px 9px;min-width:110px}
+.bi-pills{display:flex;gap:4px;flex-wrap:wrap}
+.bi-pills button{padding:5px 10px;font-size:12px;border-radius:8px;font-weight:600}
+.bi-pills button.on{background:var(--yel);border-color:#e0ac10;color:var(--ink)}
+.bi-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:10px}
+.bi-kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;position:relative;overflow:hidden;box-shadow:0 2px 8px rgba(45,31,13,.04);transition:transform .15s,box-shadow .15s}
+.bi-kpi:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(45,31,13,.08)}
+.bi-kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--kc,#F4C430)}
+.bi-kpi .kl{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--mut);font-weight:700}
+.bi-kpi .kv{font-size:24px;font-weight:800;color:var(--ink);margin:4px 0 2px;line-height:1.1}
+.bi-kpi .ks{font-size:12px;color:var(--mut);display:flex;justify-content:space-between;align-items:center;gap:6px}
+.bi-kpi .kp{height:5px;background:#f0ead8;border-radius:4px;overflow:hidden;margin-top:7px}
+.bi-kpi .kp>i{display:block;height:100%;background:var(--kc,#2e9d57);border-radius:4px}
+.bi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:960px){.bi-grid{grid-template-columns:1fr}}
+.bi-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 2px 8px rgba(45,31,13,.04);display:flex;flex-direction:column}
+.bi-card.full{grid-column:1 / -1}
+.bi-ch{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.bi-ch b{font-size:14px;color:var(--ink)}
+.bi-ch small{font-size:11px;color:var(--mut)}
+.bi-cw{position:relative;height:270px;width:100%}
+.bi-cw.tall{height:320px}
+.bi-stabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.bi-stabs button{padding:6px 12px;font-size:13px;font-weight:700;border-radius:8px;background:#fdf8ec}
+.bi-stabs button.on{background:#1e293b;color:#fff;border-color:#1e293b}
+.bi-tbl-wrap{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:10px}
+.bi-tbl-wrap table{font-size:13px}
+.bi-tbl-wrap th{background:#1e293b;color:#fff;font-size:12px;white-space:nowrap}
+.bi-tbl-wrap tr:nth-child(even) td{background:#fdfaf2}
+.bi-tag{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:700}
+.bi-tag.g{background:#dcfce7;color:#166534}.bi-tag.y{background:#fef3c7;color:#92400e}.bi-tag.r{background:#fee2e2;color:#991b1b}.bi-tag.b{background:#dbeafe;color:#1e40af}
+.bi-hm{text-align:center;font-weight:700;font-size:12px}
+
 </style></head><body>
 <div id="login" class="hide"><div class="lb"><img id="lgImg" alt=""><h2 style="margin:8px 0 2px">REFRESCOS EL MANANTIAL</h2><small>Panel de administración</small>
 <input id="lgMail" type="email" autocomplete="username" placeholder="Correo del administrador"><input id="lgPass" type="password" autocomplete="current-password" placeholder="Contraseña">
 <button class="pri" id="lgGo" style="width:100%;margin-top:14px">Entrar</button><div id="lgErr"></div></div></div>
 <header id="top" class="hide"><img id="hImg" alt=""><div class="t"><b>Panel de administración</b><small id="hUser"></small></div><button id="bOut" class="ln">🚪 Cerrar sesión</button></header>
 <main id="app" class="hide">
-<div id="tabs"><button data-t="rutas" class="on">📊 Resumen</button><button data-t="comp">📈 Comparativo</button><button data-t="mapa">🗺️ Mapa</button><button data-t="cobr">💰 Cobranza</button><button data-t="cortes">🧾 Cortes</button><button data-t="clientes">👥 Clientes</button><button data-t="catalogo">📦 Catálogo</button><button data-t="reportes">📥 Reportes</button><button data-t="ajustes">⚙️ Ajustes</button></div>
+<div id="tabs"><button data-t="dash">📉 Dashboard BI</button><button data-t="rutas" class="on">📊 Resumen</button><button data-t="comp">📈 Comparativo</button><button data-t="mapa">🗺️ Mapa</button><button data-t="cobr">💰 Cobranza</button><button data-t="cortes">🧾 Cortes</button><button data-t="clientes">👥 Clientes</button><button data-t="catalogo">📦 Catálogo</button><button data-t="reportes">📥 Reportes</button><button data-t="ajustes">⚙️ Ajustes</button></div>
+<section id="t-dash" class="hide"><div class="bi-wrap">
+  <div class="bi-slicers">
+    <div class="sf"><span>Periodo rápido</span><div class="bi-pills" id="biPills">
+      <button type="button" data-bp="hoy">Hoy</button>
+      <button type="button" data-bp="ayer">Ayer</button>
+      <button type="button" data-bp="7" class="on">7 días</button>
+      <button type="button" data-bp="mes">Este mes</button>
+      <button type="button" data-bp="mesant">Mes ant.</button>
+    </div></div>
+    <div class="sf"><span>Del</span><input type="date" id="biDe"></div>
+    <div class="sf"><span>Al</span><input type="date" id="biA"></div>
+    <div class="sf"><span>Ruta</span><select id="biRuta"></select></div>
+    <div class="sf"><span>Colonia</span><select id="biCol"><option value="">Todas</option></select></div>
+    <div class="sf"><span>Día visita</span><select id="biDia"><option value="">Todos</option><option value="Lu">Lunes</option><option value="Ma">Martes</option><option value="Mi">Miércoles</option><option value="Ju">Jueves</option><option value="Vi">Viernes</option><option value="Sa">Sábado</option></select></div>
+    <div class="sf"><span>Meta resp./día</span><input type="number" id="biMeta" min="0" step="1" style="width:82px"></div>
+    <button type="button" class="pri" id="biGo">🔄 Actualizar BI</button>
+    <button type="button" class="ln" id="biXls">📥 Exportar BI (Excel)</button>
+  </div>
+  <div id="biStatus" class="mut" style="font-size:12px"></div>
+  <div class="bi-kpis" id="biKpis"></div>
+  <div class="bi-grid">
+    <div class="bi-card full">
+      <div class="bi-ch"><b>📈 Venta acumulada vs Meta acumulada (Cajas)</b><small id="biAcumSub">Evolución diaria en el periodo</small></div>
+      <div class="bi-cw"><canvas id="chAcum"></canvas></div>
+    </div>
+    <div class="bi-card">
+      <div class="bi-ch"><b>🎯 % Cumplimiento vs Meta por Ruta</b><small>Cajas vendidas vs meta del periodo</small></div>
+      <div class="bi-cw"><canvas id="chRuta"></canvas></div>
+    </div>
+    <div class="bi-card">
+      <div class="bi-ch"><b>🏆 Top 10 Clientes (Cajas)</b><small>Ordenados por volumen vendido</small></div>
+      <div class="bi-cw"><canvas id="chTop10"></canvas></div>
+    </div>
+    <div class="bi-card full">
+      <div class="bi-ch"><b>🏘️ Mix de SKU por Colonia (Top 10 colonias)</b><small>Cajas vendidas por producto en cada colonia</small></div>
+      <div class="bi-cw tall"><canvas id="chMix"></canvas></div>
+    </div>
+    <div class="bi-card">
+      <div class="bi-ch"><b>⏳ Análisis de Días sin Venta (Clientes)</b><small>Distribución según última compra en la ventana</small></div>
+      <div class="bi-cw"><canvas id="chDias"></canvas></div>
+    </div>
+    <div class="bi-card">
+      <div class="bi-ch"><b>🚫 Motivos de Visita sin Venta</b><small>Desglose de objeciones registradas</small></div>
+      <div class="bi-cw"><canvas id="chNoV"></canvas></div>
+    </div>
+  </div>
+  <div class="bi-card">
+    <div class="bi-ch"><b>📋 Explorador de Datos Detallado</b><input id="biQ" placeholder="🔎 Filtrar tabla…" style="padding:5px 10px;font-size:13px;min-width:200px"></div>
+    <div class="bi-stabs" id="biSubTabs">
+      <button type="button" data-bt="top10" class="on">🏆 Top 10 Clientes</button>
+      <button type="button" data-bt="lt2">⚠️ Menos de 2 cj/visita</button>
+      <button type="button" data-bt="sinv">🚫 Clientes sin venta</button>
+      <button type="button" data-bt="dias">⏳ Días sin venta</button>
+      <button type="button" data-bt="mix">🏘️ Mix SKU × Colonia</button>
+      <button type="button" data-bt="cb">📦 Cuadro básico</button>
+    </div>
+    <div class="bi-tbl-wrap" id="biTbl"></div>
+  </div>
+</div></section>
 <section id="t-rutas"><div class="card"><div class="row"><b>Resumen por ruta</b><input type="date" id="rFecha"><button id="rGo" class="pri">🔄 Actualizar</button><small>Toca una ruta para ver su detalle.</small></div><div class="scroll" id="rBody" style="margin-top:10px"></div></div></section>
 <section id="t-comp" class="hide"><div class="card"><div class="row"><b>Comparativo entre rutas</b><button class="ln" data-p="hoy">Hoy</button><button class="ln" data-p="ayer">Ayer</button><button class="ln" data-p="7">Últimos 7 días</button><button class="ln" data-p="mes">Este mes</button><button class="ln" data-p="mesant">Mes anterior</button></div><div class="row" style="margin-top:8px">Del <input type="date" id="kDe"> al <input type="date" id="kA"><label class="row" style="gap:4px" title="Respaldo si una fecha no está en el Excel">Meta resp./día: <input type="number" id="kMeta" min="0" step="1" style="width:74px"></label><button class="ln" id="kLoadMetas" title="Actualizar metas desde Excel (hoja Dispersion diaria)">📥 Cargar metas (Excel)</button><button class="pri" id="kGo">Consultar</button><button class="ln" id="kXls">📥 Descargar detalle (Excel)</button><input type="file" id="fMetas" accept=".xlsx,.xls,.csv" hidden></div><div id="kBody" class="scroll" style="margin-top:10px"></div></div></section>
 <section id="t-mapa" class="hide"><div class="card"><div class="row"><b>Mapa de visitas</b><input type="date" id="mFecha"><select id="mRuta"></select><label class="row" style="gap:4px"><input type="checkbox" id="mV" checked>Con venta</label><label class="row" style="gap:4px"><input type="checkbox" id="mS" checked>Sin venta</label><label class="row" style="gap:4px"><input type="checkbox" id="mP" checked>Por visitar</label><label class="row" style="gap:4px"><input type="checkbox" id="mL" checked>Recorrido</label><button class="pri" id="mGo">Mostrar</button></div><div id="mInfo" class="mut" style="margin:8px 0"></div><div id="mapa"></div></div></section>
@@ -296,7 +394,7 @@ async function doLogin(){const m=$('#lgMail').value.trim(),pw=$('#lgPass').value
 try{const f=await initFB();enter(await f.login(m,pw));$('#lgPass').value=''}catch(e){$('#lgErr').textContent=lgMsg(e&&e.code||'')}$('#lgGo').disabled=false}
 $('#lgGo').onclick=doLogin;$('#lgPass').onkeydown=e=>{if(e.key==='Enter')doLogin()};
 $('#bOut').onclick=async()=>{try{await FB.logout()}catch(e){}location.reload()};
-const LOAD={rutas:()=>loadRutas(),comp:()=>initComp(),mapa:()=>initMapa(),cobr:()=>loadCobr(),cortes:()=>initCortes(),clientes:()=>{if(!ADM.cliLoaded)loadClientes()},catalogo:()=>loadCat(),reportes:()=>initRep(),ajustes:()=>loadAjustes()};
+const LOAD={dash:()=>initDash(),rutas:()=>loadRutas(),comp:()=>initComp(),mapa:()=>initMapa(),cobr:()=>loadCobr(),cortes:()=>initCortes(),clientes:()=>{if(!ADM.cliLoaded)loadClientes()},catalogo:()=>loadCat(),reportes:()=>initRep(),ajustes:()=>loadAjustes()};
 $$('#tabs button').forEach(b=>b.onclick=()=>{$$('#tabs button').forEach(x=>x.classList.toggle('on',x===b));Object.keys(LOAD).forEach(t=>$('#t-'+t).classList.toggle('hide',t!==b.dataset.t));LOAD[b.dataset.t]()});
 
 
@@ -510,6 +608,336 @@ return`<tr><td><b>Ruta ${r}</b></td><td><label class="sw"><input type="checkbox"
 async function saveGps(){try{await FB.put('config','gps',{activo:$('#gAll').checked,rutas:ADM.gps.rutas,upd:'__TS__'});toast('✔ Guardado. Los teléfonos lo aplican al sincronizar')}catch(e){toast('⚠ No se pudo guardar ('+(e.code||'error')+')')}}
 $('#gAll').onchange=()=>{ADM.gps=ADM.gps||{rutas:{}};ADM.gps.activo=$('#gAll').checked;saveGps();renderAj()};
 $('#gBody').onchange=e=>{const c=e.target.closest('[data-gr]');if(!c)return;ADM.gps.rutas[c.dataset.gr]=c.checked;saveGps();renderAj()};
+
+
+/* ---------- Dashboard BI Interactivo (Estilo PowerBI) ---------- */
+const BI={data:null,charts:{},sub:'top10',init:false,chartP:null};
+function loadChartJS(){
+  if(window.Chart)return Promise.resolve(window.Chart);
+  if(BI.chartP)return BI.chartP;
+  BI.chartP=new Promise((res,rej)=>{
+    const s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';
+    s.onload=()=>res(window.Chart);
+    s.onerror=()=>{BI.chartP=null;rej(new Error('chartjs'))};
+    document.head.appendChild(s);
+  });
+  return BI.chartP;
+}
+function initDash(){
+  if(!BI.init){
+    BI.init=true;
+    rutaSel('biRuta',true);
+    $('#biDe').value=addD(hoy(),-6);
+    $('#biA').value=hoy();
+    $('#biMeta').value=localStorage.getItem('adm_meta_cj')||'100';
+    $$('#biPills button').forEach(b=>b.onclick=()=>{
+      $$('#biPills button').forEach(x=>x.classList.toggle('on',x===b));
+      const t=hoy(),p=b.dataset.bp;let a=t,z=t;
+      if(p==='ayer')a=z=addD(t,-1);
+      else if(p==='7')a=addD(t,-6);
+      else if(p==='mes')a=t.slice(0,8)+'01';
+      else if(p==='mesant'){const d=new Date(t+'T12:00:00');d.setDate(1);d.setMonth(d.getMonth()-1);a=ymd(d);const e=new Date(d);e.setMonth(e.getMonth()+1);e.setDate(0);z=ymd(e)}
+      $('#biDe').value=a;$('#biA').value=z;loadDash();
+    });
+    $('#biGo').onclick=loadDash;
+    ['biRuta','biCol','biDia'].forEach(id=>$('#'+id).onchange=()=>{if(BI.raw)computeAndRenderDash();else loadDash()});
+    $('#biMeta').onchange=()=>{localStorage.setItem('adm_meta_cj',$('#biMeta').value||'0');if(BI.raw)computeAndRenderDash()};
+    $$('#biSubTabs button').forEach(b=>b.onclick=()=>{
+      $$('#biSubTabs button').forEach(x=>x.classList.toggle('on',x===b));
+      BI.sub=b.dataset.bt;renderBiTable();
+    });
+    $('#biQ').oninput=renderBiTable;
+    $('#biXls').onclick=exportBiXls;
+  }
+  loadDash();
+}
+async function loadDash(){
+  const a=$('#biDe').value,z=$('#biA').value;
+  if(!a||!z||a>z)return toast('Revisa las fechas del Dashboard');
+  $('#biStatus').textContent='⏳ Consultando Firestore y preparando indicadores…';
+  try{
+    const[vt,vi,cli,cortes]=await Promise.all([
+      FB.range('ventas','fecha',a,z),
+      FB.range('visitas','fecha',a,z),
+      ADM.cliLoaded?ADM.cli:FB.all('clientes'),
+      FB.range('cortes','fecha',a,z).catch(()=>[])
+    ]);
+    if(!ADM.cliLoaded){ADM.cli=cli;ADM.cliLoaded=true}
+    // Populate colonias dropdown dynamically
+    const prevCol=$('#biCol').value;
+    const cols=[...new Set(cli.map(c=>String(c.col||'').trim()).filter(Boolean))].sort((x,y)=>x.localeCompare(y));
+    $('#biCol').innerHTML='<option value="">Todas las colonias</option>'+cols.map(c=>`<option value="${esc(c)}"${c===prevCol?' selected':''}>${esc(c)}</option>`).join('');
+    BI.raw={a,z,vt,vi,cli,cortes};
+    computeAndRenderDash();
+  }catch(e){
+    console.error(e);
+    $('#biStatus').innerHTML=`<span style="color:#b3261e">No se pudo cargar el Dashboard (${errTxt(e)}).</span>`;
+  }
+}
+function diffDays(f1,f2){return Math.max(0,Math.round((new Date(f2+'T12:00:00')-new Date(f1+'T12:00:00'))/864e5))}
+function computeAndRenderDash(){
+  const {a,z,vt,vi,cli,cortes}=BI.raw;
+  const fRuta=$('#biRuta').value,fCol=$('#biCol').value,fDia=$('#biDia').value;
+  const metaDia=Math.max(0,+($('#biMeta').value||localStorage.getItem('adm_meta_cj')||0));
+
+  const cliMap=new Map();
+  cli.forEach(c=>{if(c.cid)cliMap.set(c.cid,c);if(c._id)cliMap.set(c._id,c)});
+  const matchCli=c=>(!fRuta||String(c.ruta)===fRuta)&&(!fCol||String(c.col||'').trim()===fCol)&&(!fDia||(c.dias||[]).includes(fDia));
+  const matchOp=x=>{
+    if(x.anulado)return false;
+    if(fRuta&&String(x.ruta)!==fRuta)return false;
+    if(fCol||fDia){
+      const c=cliMap.get(x.cid);
+      if(fCol&&String((c&&c.col)||'').trim()!==fCol)return false;
+      if(fDia&&!(c&&(c.dias||[]).includes(fDia)))return false;
+    }
+    return true;
+  };
+
+  const FCLI=cli.filter(matchCli);
+  const FV=vt.filter(matchOp);
+  const FSV=vi.filter(matchOp);
+
+  // Totals
+  const totImp=FV.reduce((q,x)=>q+(+x.tot||0),0);
+  const totCj=FV.reduce((q,x)=>q+cajasDe(x),0);
+  const rutasAct=fRuta?[fRuta]:ROUTES;
+  const totMeta=rutasAct.reduce((q,r)=>q+metaRutaRango(r,a,z,metaDia),0);
+  const pctCum=totMeta>0?totCj/totMeta*100:0;
+
+  // Coverage & effectiveness
+  let visitasProg=0;
+  for(let d=a;d<=z;d=addD(d,1)){
+    const k=dowKey(d);
+    if(k&&(!fDia||k===fDia))visitasProg+=FCLI.filter(c=>(c.dias||[]).includes(k)).length;
+  }
+  const visVSet=new Set(FV.map(x=>x.fecha+'|'+x.cid));
+  const visSSet=new Set(FSV.map(x=>x.fecha+'|'+x.cid));
+  const visTotSet=new Set([...visVSet,...visSSet]);
+  const nVisV=visVSet.size,nVisS=visSSet.size,nVisTot=visTotSet.size;
+  const cob=visitasProg>0?nVisTot/visitasProg*100:0;
+  const efe=nVisTot>0?nVisV/nVisTot*100:0;
+
+  // Cuadro basico (top 3 SKUs by volume or corte average)
+  const skuTot={};
+  FV.forEach(x=>(x.it||[]).forEach(i=>{skuTot[i.n]=(skuTot[i.n]||0)+(+i.cj||0)}));
+  const topSkus=Object.entries(skuTot).sort((x,y)=>y[1]-x[1]).map(x=>x[0]);
+  const cbRef=topSkus.slice(0,3);
+  const cliSkuMap={};
+  FV.forEach(x=>{
+    const k=x.cid||x.cli||'';
+    if(!cliSkuMap[k])cliSkuMap[k]=new Set();
+    (x.it||[]).forEach(i=>{if((+i.cj||0)>0)cliSkuMap[k].add(i.n)});
+  });
+  const cliConVenta=Object.keys(cliSkuMap).length;
+  const avgSkuCli=cliConVenta?Object.values(cliSkuMap).reduce((q,s)=>q+s.size,0)/cliConVenta:0;
+  const cortesFilt=cortes.filter(c=>(!fRuta||String(c.ruta)===fRuta)&&c.res&&c.res.cb&&c.res.cb.tot!=null);
+  const cbPct=cortesFilt.length?cortesFilt.reduce((q,c)=>q+(+c.res.cb.tot||0),0)/cortesFilt.length:(cliConVenta&&cbRef.length?Object.values(cliSkuMap).filter(s=>cbRef.filter(sk=>s.has(sk)).length===cbRef.length).length/cliConVenta*100:0);
+
+  // Per-client aggregates (Top 10, < 2 cajas/visita, Dias sin venta)
+  const CM={};
+  FV.forEach(x=>{
+    const k=x.cid||x.ruta+'|'+x.cli;
+    const cObj=cliMap.get(x.cid);
+    if(!CM[k])CM[k]={cid:x.cid||k,ruta:String(x.ruta),cli:x.cli||(cObj&&cObj.nom)||'—',col:(cObj&&cObj.col)||'Sin colonia',cj:0,imp:0,tk:0,visV:new Set(),visS:new Set(),lastF:x.fecha,skus:new Set()};
+    const m=CM[k];m.cj+=cajasDe(x);m.imp+=(+x.tot||0);m.tk++;m.visV.add(x.fecha);
+    if(x.fecha>m.lastF)m.lastF=x.fecha;
+    (x.it||[]).forEach(i=>{if((+i.cj||0)>0)m.skus.add(i.n)});
+  });
+  FSV.forEach(x=>{
+    const k=x.cid||x.ruta+'|'+x.cli;
+    const cObj=cliMap.get(x.cid);
+    if(!CM[k])CM[k]={cid:x.cid||k,ruta:String(x.ruta),cli:x.cli||(cObj&&cObj.nom)||'—',col:(cObj&&cObj.col)||'Sin colonia',cj:0,imp:0,tk:0,visV:new Set(),visS:new Set(),lastF:'',skus:new Set()};
+    CM[k].visS.add(x.fecha);
+  });
+  const top10=Object.values(CM).filter(m=>m.cj>0).sort((x,y)=>y.cj-x.cj).slice(0,10);
+  const lt2=Object.values(CM).map(m=>{const nv=new Set([...m.visV,...m.visS]).size;return{...m,nv,prom:nv?m.cj/nv:0}}).filter(m=>m.nv>0&&m.prom<2).sort((x,y)=>x.prom-y.prom);
+
+  // Clientes sin venta (registradas en visitas)
+  const sinVentaList=FSV.map(x=>{const cObj=cliMap.get(x.cid);return{fecha:x.fecha,h:x.h||'',ruta:String(x.ruta),cli:x.cli||(cObj&&cObj.nom)||'—',col:(cObj&&cObj.col)||'Sin colonia',m:x.m||'Sin motivo'}}).sort((x,y)=>y.fecha.localeCompare(x.fecha));
+  const noVMap={};sinVentaList.forEach(x=>{noVMap[x.m]=(noVMap[x.m]||0)+1});
+
+  // Analisis de dias sin venta (para toda la base filtrada)
+  const diasList=FCLI.map(c=>{
+    const k=c.cid||c._id;
+    const m=CM[k];
+    const last=m&&m.lastF?m.lastF:'';
+    const dSin=last?diffDays(last,z):null;
+    let bucket='Sin compra en periodo';
+    if(dSin!==null){if(dSin<=7)bucket='0–7 días';else if(dSin<=15)bucket='8–15 días';else if(dSin<=30)bucket='16–30 días';else bucket='+30 días'}
+    return{ruta:String(c.ruta),cli:c.nom||'—',col:c.col||'Sin colonia',dias:(c.dias||[]).join(' '),last,dSin,bucket,cj:m?m.cj:0};
+  }).sort((x,y)=>(y.dSin??9999)-(x.dSin??9999));
+  const diasBuckets={'0–7 días':0,'8–15 días':0,'16–30 días':0,'+30 días':0,'Sin compra en periodo':0};
+  diasList.forEach(x=>diasBuckets[x.bucket]++);
+
+  // Mix SKU por colonia
+  const mixCol={},colTot={};
+  FV.forEach(x=>{
+    const cObj=cliMap.get(x.cid);
+    const col=String((cObj&&cObj.col)||'Sin colonia').trim()||'Sin colonia';
+    if(!mixCol[col])mixCol[col]={};
+    (x.it||[]).forEach(i=>{const cj=+i.cj||0;mixCol[col][i.n]=(mixCol[col][i.n]||0)+cj;colTot[col]=(colTot[col]||0)+cj});
+  });
+  const topCols=Object.entries(colTot).sort((x,y)=>y[1]-x[1]).slice(0,10).map(x=>x[0]);
+
+  // Daily series (acumulada)
+  const fechas=[];for(let d=a;d<=z;d=addD(d,1))fechas.push(d);
+  let acCj=0,acMeta=0;
+  const serieDia=fechas.map(f=>{
+    const cjD=FV.filter(x=>x.fecha===f).reduce((q,x)=>q+cajasDe(x),0);
+    const mD=rutasAct.reduce((q,r)=>q+metaRutaRango(r,f,f,metaDia),0);
+    acCj+=cjD;acMeta+=mD;
+    return{f,cjD:r2(cjD),mD:r2(mD),acCj:r2(acCj),acMeta:r2(acMeta)};
+  });
+
+  // Per-route performance
+  const porRuta=rutasAct.map(r=>{
+    const v=FV.filter(x=>String(x.ruta)===r);
+    const cj=v.reduce((q,x)=>q+cajasDe(x),0);
+    const meta=metaRutaRango(r,a,z,metaDia);
+    return{r,cj:r2(cj),meta:r2(meta),pct:meta>0?cj/meta*100:0};
+  });
+
+  // Cuadro basico por ruta
+  const cbPorRuta=rutasAct.map(r=>{
+    const v=FV.filter(x=>String(x.ruta)===r);
+    const cMap={};
+    v.forEach(x=>{const k=x.cid||x.cli;if(!cMap[k])cMap[k]=new Set();(x.it||[]).forEach(i=>{if((+i.cj||0)>0)cMap[k].add(i.n)})});
+    const nc=Object.keys(cMap).length;
+    const promSku=nc?Object.values(cMap).reduce((q,s)=>q+s.size,0)/nc:0;
+    const cumpl=nc&&cbRef.length?Object.values(cMap).filter(s=>cbRef.filter(sk=>s.has(sk)).length===cbRef.length).length/nc*100:0;
+    return{r,nc,promSku,cj:r2(v.reduce((q,x)=>q+cajasDe(x),0)),cumpl};
+  });
+
+  BI.data={a,z,totImp,totCj,totMeta,pctCum,visitasProg,nVisTot,nVisV,nVisS,cob,efe,avgSkuCli,cbPct,cbRef,top10,lt2,sinVentaList,noVMap,diasList,diasBuckets,mixCol,colTot,topCols,topSkus,serieDia,porRuta,cbPorRuta};
+
+  $('#biStatus').innerHTML=`✔ Actualizado: <b>${a}</b> al <b>${z}</b> · <b>${FV.length}</b> tickets · <b>${FSV.length}</b> sin venta · <b>${FCLI.length}</b> clientes en filtro`;
+
+  // Render KPI Cards
+  const kc=p=>p>=95?'#16a34a':p>=75?'#f59e0b':'#dc2626';
+  $('#biKpis').innerHTML=`
+    <div class="bi-kpi" style="--kc:#0f766e"><div class="kl">Venta en cajas</div><div class="kv">${C1(totCj)} <small style="font-size:13px">cj</small></div><div class="ks"><span>${MX(totImp)}</span><span>${FV.length} tickets</span></div></div>
+    <div class="bi-kpi" style="--kc:${kc(pctCum)}"><div class="kl">% Cumplimiento vs Meta</div><div class="kv">${totMeta?pctCum.toFixed(1)+'%':'—'}</div><div class="ks"><span>Meta: ${C1(totMeta)} cj</span><span>${totMeta?(totCj>=totMeta?'✔ Arriba':'Faltan '+C1(totMeta-totCj)):'Sin meta'}</span></div><div class="kp"><i style="width:${Math.min(100,pctCum)}%"></i></div></div>
+    <div class="bi-kpi" style="--kc:#2563eb"><div class="kl">Cobertura de clientes</div><div class="kv">${visitasProg?cob.toFixed(1)+'%':'—'}</div><div class="ks"><span>${nVisTot} / ${visitasProg} prog.</span></div><div class="kp"><i style="width:${Math.min(100,cob)}%"></i></div></div>
+    <div class="bi-kpi" style="--kc:#16a34a"><div class="kl">Efectividad de la visita</div><div class="kv">${nVisTot?efe.toFixed(1)+'%':'—'}</div><div class="ks"><span>${nVisV} con venta / ${nVisTot} vis.</span></div><div class="kp"><i style="width:${Math.min(100,efe)}%"></i></div></div>
+    <div class="bi-kpi" style="--kc:#dc2626"><div class="kl">Clientes sin venta</div><div class="kv">${nVisS}</div><div class="ks"><span>${nVisTot?(nVisS/nVisTot*100).toFixed(1)+'% del total':'0%'}</span><span>Visitas s/compra</span></div></div>
+    <div class="bi-kpi" style="--kc:#7c3aed"><div class="kl">Cuadro básico</div><div class="kv">${cbPct.toFixed(1)}%</div><div class="ks"><span>${avgSkuCli.toFixed(1)} SKUs/cliente</span><span>${cbRef.length?'Base '+cbRef.length+' SKUs':'—'}</span></div><div class="kp"><i style="width:${Math.min(100,cbPct)}%"></i></div></div>
+    <div class="bi-kpi" style="--kc:#ea580c"><div class="kl">Venta acumulada ($)</div><div class="kv">${MX(totImp)}</div><div class="ks"><span>${FV.length?MX(totImp/FV.length)+' /tk':'—'}</span><span>${totCj?MX(totImp/totCj)+' /cj':'—'}</span></div></div>
+    <div class="bi-kpi" style="--kc:#be185d"><div class="kl">Clientes &lt; 2 cj/visita</div><div class="kv">${lt2.length}</div><div class="ks"><span>Oportunidad de ticket</span><span>Drop bajo</span></div></div>
+  `;
+
+  renderBiCharts();
+  renderBiTable();
+}
+async function renderBiCharts(){
+  const D=BI.data;if(!D)return;
+  let Chart;try{Chart=await loadChartJS()}catch(e){$('#biStatus').innerHTML+=' · <small style="color:#8a5200">(Gráficos requieren internet; las tablas funcionan offline.)</small>';return}
+  Object.values(BI.charts).forEach(ch=>{try{ch.destroy()}catch(e){}});BI.charts={};
+  const pal=['#0f766e','#2563eb','#f59e0b','#dc2626','#7c3aed','#16a34a','#ea580c','#0891b2','#be185d','#475569'];
+
+  // 1. Venta acumulada vs Meta acumulada
+  BI.charts.acum=new Chart($('#chAcum'),{
+    data:{
+      labels:D.serieDia.map(x=>x.f.slice(5)),
+      datasets:[
+        {type:'bar',label:'Cajas del día',data:D.serieDia.map(x=>x.cjD),backgroundColor:'rgba(244,196,48,.75)',borderRadius:5,yAxisID:'y'},
+        {type:'line',label:'Acumulado real (cj)',data:D.serieDia.map(x=>x.acCj),borderColor:'#0f766e',backgroundColor:'rgba(15,118,110,.1)',fill:true,tension:.25,borderWidth:2.5,yAxisID:'y1'},
+        {type:'line',label:'Meta acumulada (cj)',data:D.serieDia.map(x=>x.acMeta),borderColor:'#dc2626',borderDash:[6,4],tension:.25,borderWidth:2,fill:false,yAxisID:'y1'}
+      ]
+    },
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},scales:{y:{beginAtZero:true,title:{display:true,text:'Día (cj)'}},y1:{beginAtZero:true,position:'right',grid:{drawOnChartArea:false},title:{display:true,text:'Acumulado (cj)'}}}}
+  });
+
+  // 2. % Cumplimiento por Ruta
+  BI.charts.ruta=new Chart($('#chRuta'),{
+    type:'bar',
+    data:{
+      labels:D.porRuta.map(x=>'R'+x.r),
+      datasets:[{label:'% Cumplimiento',data:D.porRuta.map(x=>+x.pct.toFixed(1)),backgroundColor:D.porRuta.map(x=>x.pct>=95?'#16a34a':x.pct>=75?'#f59e0b':'#dc2626'),borderRadius:6}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const x=D.porRuta[c.dataIndex];return`${x.pct.toFixed(1)}% (${C1(x.cj)} / ${C1(x.meta)} cj)`}}}},scales:{y:{beginAtZero:true,suggestedMax:110,ticks:{callback:v=>v+'%'}}}}
+  });
+
+  // 3. Top 10 Clientes
+  BI.charts.top10=new Chart($('#chTop10'),{
+    type:'bar',
+    data:{
+      labels:D.top10.map(x=>x.cli.slice(0,22)),
+      datasets:[{label:'Cajas',data:D.top10.map(x=>+x.cj.toFixed(1)),backgroundColor:'#2563eb',borderRadius:6}]
+    },
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{beginAtZero:true}}}
+  });
+
+  // 4. Mix SKU por Colonia
+  const skusTop=D.topSkus.slice(0,8);
+  BI.charts.mix=new Chart($('#chMix'),{
+    type:'bar',
+    data:{
+      labels:D.topCols,
+      datasets:skusTop.map((sk,i)=>({label:sk,data:D.topCols.map(c=>+(D.mixCol[c][sk]||0).toFixed(1)),backgroundColor:pal[i%pal.length]}))
+    },
+    options:{responsive:true,maintainAspectRatio:false,scales:{x:{stacked:true},y:{stacked:true,beginAtZero:true,title:{display:true,text:'Cajas'}}}}
+  });
+
+  // 5. Días sin venta
+  const dbKeys=Object.keys(D.diasBuckets);
+  BI.charts.dias=new Chart($('#chDias'),{
+    type:'doughnut',
+    data:{labels:dbKeys,datasets:[{data:dbKeys.map(k=>D.diasBuckets[k]),backgroundColor:['#16a34a','#eab308','#f97316','#dc2626','#64748b']}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right'}}}
+  });
+
+  // 6. Motivos sin venta
+  const nvEnt=Object.entries(D.noVMap).sort((x,y)=>y[1]-x[1]);
+  BI.charts.noV=new Chart($('#chNoV'),{
+    type:'bar',
+    data:{labels:nvEnt.length?nvEnt.map(x=>x[0].slice(0,25)):['Sin registros'],datasets:[{label:'Visitas',data:nvEnt.length?nvEnt.map(x=>x[1]):[0],backgroundColor:'#dc2626',borderRadius:6}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{beginAtZero:true,ticks:{precision:0}}}}
+  });
+}
+function renderBiTable(){
+  const D=BI.data;if(!D)return;
+  const q=norm($('#biQ').value||'');
+  const ok=s=>!q||norm(s).includes(q);
+  const el=$('#biTbl');
+  if(BI.sub==='top10'){
+    const L=D.top10.filter(x=>ok([x.cli,x.col,'R'+x.ruta].join(' ')));
+    el.innerHTML=`<table><thead><tr><th>#</th><th>Ruta</th><th>Cliente</th><th>Colonia</th><th class="num">Tickets</th><th class="num">Cajas</th><th class="num">Importe</th><th class="num">Prom. cj/vis</th></tr></thead><tbody>${L.map((x,i)=>`<tr><td>${['🥇','🥈','🥉'][i]||i+1}</td><td>R${esc(x.ruta)}</td><td><b>${esc(x.cli)}</b></td><td>${esc(x.col)}</td><td class="num">${x.tk}</td><td class="num"><b>${C1(x.cj)}</b></td><td class="num">${MX(x.imp)}</td><td class="num">${C1(x.visV.size?x.cj/x.visV.size:0)}</td></tr>`).join('')||'<tr><td colspan="8"><small>Sin datos</small></td></tr>'}</tbody></table>`;
+  }else if(BI.sub==='lt2'){
+    const L=D.lt2.filter(x=>ok([x.cli,x.col,'R'+x.ruta].join(' ')));
+    el.innerHTML=`<table><thead><tr><th>Ruta</th><th>Cliente</th><th>Colonia</th><th class="num">Visitas</th><th class="num">Cajas tot.</th><th class="num">Cj / visita</th><th class="num">Importe</th></tr></thead><tbody>${L.map(x=>`<tr><td>R${esc(x.ruta)}</td><td><b>${esc(x.cli)}</b></td><td>${esc(x.col)}</td><td class="num">${x.nv}</td><td class="num">${C1(x.cj)}</td><td class="num"><span class="bi-tag ${x.prom===0?'r':'y'}">${C1(x.prom)}</span></td><td class="num">${MX(x.imp)}</td></tr>`).join('')||'<tr><td colspan="7"><small>🎉 Ningún cliente por debajo de 2 cajas/visita.</small></td></tr>'}</tbody></table>`;
+  }else if(BI.sub==='sinv'){
+    const L=D.sinVentaList.filter(x=>ok([x.cli,x.col,x.m,'R'+x.ruta].join(' ')));
+    el.innerHTML=`<table><thead><tr><th>Fecha</th><th>Hora</th><th>Ruta</th><th>Cliente</th><th>Colonia</th><th>Motivo</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.fecha)}</td><td>${esc(x.h)}</td><td>R${esc(x.ruta)}</td><td><b>${esc(x.cli)}</b></td><td>${esc(x.col)}</td><td><span class="bi-tag r">${esc(x.m)}</span></td></tr>`).join('')||'<tr><td colspan="6"><small>Sin visitas sin venta en el periodo.</small></td></tr>'}</tbody></table>`;
+  }else if(BI.sub==='dias'){
+    const L=D.diasList.filter(x=>ok([x.cli,x.col,x.bucket,'R'+x.ruta].join(' '))).slice(0,300);
+    el.innerHTML=`<table><thead><tr><th>Ruta</th><th>Cliente</th><th>Colonia</th><th>Frec.</th><th>Última compra</th><th class="num">Días s/venta</th><th>Estatus</th></tr></thead><tbody>${L.map(x=>{const cls=x.bucket==='0–7 días'?'g':x.bucket==='8–15 días'?'y':'r';return`<tr><td>R${esc(x.ruta)}</td><td><b>${esc(x.cli)}</b></td><td>${esc(x.col)}</td><td>${esc(x.dias)}</td><td>${esc(x.last||'—')}</td><td class="num">${x.dSin!==null?x.dSin:'—'}</td><td><span class="bi-tag ${cls}">${esc(x.bucket)}</span></td></tr>`}).join('')||'<tr><td colspan="7"><small>Sin datos</small></td></tr>'}</tbody></table>`;
+  }else if(BI.sub==='mix'){
+    const sks=D.topSkus.slice(0,10);
+    const cols=Object.entries(D.colTot).sort((x,y)=>y[1]-x[1]).map(x=>x[0]).filter(c=>ok(c));
+    el.innerHTML=`<table><thead><tr><th>Colonia</th><th class="num">Total cj</th>${sks.map(s=>`<th class="num">${esc(s)}</th>`).join('')}</tr></thead><tbody>${cols.map(c=>`<tr><td><b>${esc(c)}</b></td><td class="num"><b>${C1(D.colTot[c])}</b></td>${sks.map(s=>{const v=D.mixCol[c][s]||0;return`<td class="bi-hm" style="${v>0?'background:#dcfce7;color:#166534':'color:#bbb'}">${v>0?C1(v):'·'}</td>`}).join('')}</tr>`).join('')||'<tr><td colspan="12"><small>Sin datos</small></td></tr>'}</tbody></table>`;
+  }else if(BI.sub==='cb'){
+    const L=D.cbPorRuta.filter(x=>ok('Ruta '+x.r));
+    el.innerHTML=`<div style="padding:8px 10px;background:#fdf8ec;border-bottom:1px solid var(--line);font-size:12px"><b>SKUs referencia de cuadro básico (Top 3):</b> ${D.cbRef.map(esc).join(' · ')||'—'}</div><table><thead><tr><th>Ruta</th><th class="num">Clientes c/venta</th><th class="num">SKUs prom./cliente</th><th class="num">Cajas tot.</th><th class="num">% Cumplimiento CB</th></tr></thead><tbody>${L.map(x=>`<tr><td><b>Ruta ${esc(x.r)}</b></td><td class="num">${x.nc}</td><td class="num">${x.promSku.toFixed(1)}</td><td class="num">${C1(x.cj)}</td><td class="num"><span class="bi-tag ${x.cumpl>=70?'g':x.cumpl>=40?'y':'r'}">${x.cumpl.toFixed(1)}%</span></td></tr>`).join('')}</tbody></table>`;
+  }
+}
+function exportBiXls(){
+  const D=BI.data;if(!D)return toast('Primero carga el Dashboard');
+  const sheets=[
+    ['KPIs',[['Indicador','Valor'],['Periodo',D.a+' al '+D.z],['Venta en cajas',r2(D.totCj)],['Meta cajas',r2(D.totMeta)],['% Cumplimiento',r2(D.pctCum)],['Venta acumulada ($)',r2(D.totImp)],['Cobertura (%)',r2(D.cob)],['Efectividad (%)',r2(D.efe)],['Clientes sin venta',D.nVisS],['Cuadro básico (%)',r2(D.cbPct)],['SKUs prom./cliente',r2(D.avgSkuCli)],['Clientes < 2 cj/visita',D.lt2.length]]],
+    ['Cumplimiento por Ruta',[['Ruta','Cajas','Meta','% Cumplimiento'],...D.porRuta.map(x=>['Ruta '+x.r,x.cj,x.meta,r2(x.pct)])]],
+    ['Venta Acumulada',[['Fecha','Cajas día','Meta día','Acumulado cajas','Acumulado meta'],...D.serieDia.map(x=>[x.f,x.cjD,x.mD,x.acCj,x.acMeta])]],
+    ['Top 10 Clientes',[['Ruta','Cliente','Colonia','Tickets','Cajas','Importe'],...D.top10.map(x=>['Ruta '+x.ruta,x.cli,x.col,x.tk,r2(x.cj),r2(x.imp)])]],
+    ['Menos de 2 cj visita',[['Ruta','Cliente','Colonia','Visitas','Cajas','Prom cj/visita','Importe'],...D.lt2.map(x=>['Ruta '+x.ruta,x.cli,x.col,x.nv,r2(x.cj),r2(x.prom),r2(x.imp)])]],
+    ['Clientes sin venta',[['Fecha','Hora','Ruta','Cliente','Colonia','Motivo'],...D.sinVentaList.map(x=>[x.fecha,x.h,'Ruta '+x.ruta,x.cli,x.col,x.m])]],
+    ['Dias sin venta',[['Ruta','Cliente','Colonia','Frecuencia','Ultima compra','Dias s/venta','Estatus'],...D.diasList.map(x=>['Ruta '+x.ruta,x.cli,x.col,x.dias,x.last,x.dSin??'',x.bucket])]],
+    ['Mix SKU Colonia',[['Colonia','Total cj',...D.topSkus.slice(0,12)],...Object.entries(D.colTot).sort((x,y)=>y[1]-x[1]).map(([c,t])=>[c,r2(t),...D.topSkus.slice(0,12).map(s=>r2(D.mixCol[c][s]||0))])]],
+    ['Cuadro Basico',[['Ruta','Clientes c/venta','SKUs prom./cliente','Cajas','% Cumplimiento CB'],...D.cbPorRuta.map(x=>['Ruta '+x.r,x.nc,r2(x.promSku),x.cj,r2(x.cumpl)])]]
+  ];
+  xlsxOut(`Manantial_Dashboard_BI_${D.a}_${D.z}.xlsx`,sheets);
+  toast('✔ Dashboard BI exportado a Excel');
+}
 
 /* ---------- Arranque ---------- */
 $('#lgImg').src=A.logo;$('#hImg').src=A.logo;$('#rFecha').value=hoy();
